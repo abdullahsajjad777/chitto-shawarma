@@ -1,0 +1,29 @@
+name: Unzip site
+on:
+  push:
+    paths:
+      - 'chitto-shawarma.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip to repo root
+        run: |
+          if [ ! -f chitto-shawarma.zip ]; then echo "no zip"; exit 0; fi
+          mkdir -p /tmp/site
+          unzip -o chitto-shawarma.zip -d /tmp/site
+          SRC=/tmp/site
+          if [ $(find /tmp/site -mindepth 1 -maxdepth 1 -type d | wc -l) -eq 1 ] && [ ! -f /tmp/site/index.html ]; then
+            SRC=$(find /tmp/site -mindepth 1 -maxdepth 1 -type d)
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name chitto-shawarma.zip -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          rm -f chitto-shawarma.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update root site files from zip" || echo "nothing to commit"
+          git push
