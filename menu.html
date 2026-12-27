@@ -1,0 +1,107 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chitto Admin</title><style>body{margin:0;background:#0d0906;color:#fff7e8;font-family:Arial;padding:18px}input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px}button{background:#c9a227;border:0;border-radius:999px;padding:11px 16px;font-weight:800;margin:4px}.card{background:#1a130d;border:1px solid #c9a227;border-radius:16px;padding:16px;margin:12px 0}@media(max-width:640px){body{padding:12px}h1{font-size:26px}button{width:100%;margin:6px 0}.card{padding:12px}}</style><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"><style>
+body{background:#120D09;color:#F7EFE0;font-family:'DM Sans',sans-serif}h1,h2{font-family:Fraunces,serif;color:#F0C24B}
+.card{background:#1E160E;border:1px solid #6B5120}button{background:#F0C24B;color:#120D09;min-height:44px;font-family:'DM Sans'}input,select{min-height:44px}
+#orders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:900px){#orders{grid-template-columns:1fr}}
+.menuRow{display:flex;align-items:center;gap:12px;width:100%;background:#1E160E;border:1px solid #6B5120;border-radius:16px;padding:10px;margin:8px 0;flex-wrap:wrap}
+.menuRow img{width:56px;height:56px;object-fit:cover;border-radius:10px}.del{background:#B3261E!important;color:#fff!important}
+#editPanel{position:fixed;right:0;top:0;height:100%;width:min(380px,92vw);background:#1E160E;z-index:50;padding:20px;display:none;overflow:auto}
+.tabBtn.off{background:#241A10;color:#F7EFE0}
+</style><style>
+*{box-sizing:border-box}body{margin:0;background:#120D09;color:#F7EFE0;font-family:'DM Sans',sans-serif;font-size:16px;padding:0 20px 24px}
+#app{max-width:1120px;margin:auto}h1{font-family:Fraunces,serif;font-size:32px;color:#F0C24B;margin:0}h2{font-family:Fraunces,serif;font-size:24px;color:#F7EFE0;margin:32px 0 14px}
+button,input,select,textarea{height:44px;border-radius:10px;font-family:'DM Sans'}button{background:#F0C24B;border:1px solid #F0C24B;color:#1B1207;font-weight:700;padding:0 16px;white-space:nowrap;cursor:pointer}
+.tabBtn.off,#orders a button{background:transparent;border:1px solid #6B5638;color:#F7EFE0}
+input,select,textarea{background:#120D09;border:1px solid #6B5638;color:#F7EFE0;padding:0 12px;width:100%}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.card{background:#1E160E;border:0;border-radius:14px;padding:16px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}#stats .card{font-size:14px;color:#CDBFA8}
+#orders{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.menuRow{height:64px;background:#1E160E;border:0;border-radius:12px;padding:10px;margin:0 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.menuRow img{width:64px;height:44px;border-radius:6px;background:#fff;object-fit:contain}
+.menuRow input[type=number]{width:74px}.menuRow input[type=checkbox]{width:22px;height:22px;accent-color:#F0C24B}
+.del{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}
+#login{max-width:360px;margin:18vh auto;background:#1E160E;border-radius:14px;padding:32px;display:flex;flex-direction:column;gap:16px}
+#login input,#login button{height:48px;width:100%}#loginMsg{color:#CDBFA8;margin:0}
+#editPanel{width:min(420px,100vw);padding:24px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#F0C24B;color:#1B1207;padding:12px 20px;border-radius:10px;font-weight:700;z-index:99}
+@media(max-width:1120px){#orders{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}#stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(max-width:700px){.menuRow{flex-wrap:wrap;height:auto}body{overflow-x:hidden}}
+</style><style>
+#orders{display:flex;gap:12px;overflow-x:auto}.boardCol{min-width:200px;flex:1}.boardCol h3{border-top:3px solid #F0C24B;padding-top:10px;font-size:16px;display:flex;justify-content:space-between}
+#editPanel{background:#241A10;border-left:1px solid #6B5638;width:min(420px,100vw)}
+@media(max-width:900px){#editPanel{width:100vw}}
+</style><style>#stats,#ordersTab,#settingsTab,#toast{display:none!important}</style><style>#stats,#ordersTab,#settingsTab{display:none!important}</style></head><body>
+<h1>Chitto <span style="color:#e8c15a">Admin</span></h1><div id="login"><p id="loginMsg"></p><input type="password" id="pass" placeholder="Admin password"><button onclick="doLogin()">Login</button></div>
+<div id="app" style="display:none"><div><button class="tabBtn" onclick="showTab('ordersTab',this)">Orders <span id="pendCount"></span></button><button class="tabBtn off" onclick="showTab('menuMgr',this)">Menu</button><button class="tabBtn off" onclick="showTab('settingsTab',this)">Settings</button></div><script>function showTab(id,b){document.getElementById(id).scrollIntoView({behavior:'smooth'});document.querySelectorAll('.tabBtn').forEach(x=>x.classList.add('off'));b.classList.remove('off')}</script>
+<script>function goSec(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}</script><div id="ordersTab"><button onclick="location.reload()">Logout</button><button onclick="soundOn=!soundOn;this.textContent='Sound: '+(soundOn?'ON':'OFF')">Sound: ON</button><button onclick="render()">Refresh orders</button><button onclick="backup3()">3 din ka backup download</button><select id="rangeSel" onchange="render()"><option value="3">Last 3 Din Ke Orders</option><option value="all">Saaray Orders</option></select><div class="card" id="cheeseCard"><b>Cheese Price (per slice)</b><input type="number" id="cheesePriceInput" min="0"><button onclick="saveCheesePrice()">Save Cheese Price</button></div><div id="stats"></div><div id="orders"></div>
+</div><div class="card" id="menuMgr"><h2>Menu manager</h2><p>Item add/remove, price, pic, Out of Stock — sab yahan se change hoga.</p>
+<div class="card"><b>Website Settings</b><label>Delivery Charge<input type="number" id="cfgDelivery"></label><label>Minimum Order<input type="number" id="cfgMin"></label><label>WhatsApp Number<input id="cfgWa"></label><button onclick="saveCfg()">Save Settings</button></div>
+<button onclick="location.href='new-item.html'">+ New item add karo</button><div id="menuList"></div></div>
+<script>
+const DEFAULT_MENU=[
+['Shawarma','Regular Shawarma',250,'regular-shawarma.jpg','Chicken, salad, white sauce in shawarma bread. Sweet corn / jalapeno / olives included.'],
+['Shawarma','Jumbo Shawarma',300,'jumbo-shawarma.jpg','Bigger chicken shawarma with salad and sauce.'],
+['Shawarma','Zinger Shawarma',350,'zinger-shawarma.jpg','Crispy zinger chicken, salad and sauce.'],
+['Shawarma','Arabic Shawarma',400,'arabic-shawarma.jpg','Arabic style chicken shawarma.'],
+['Roll Paratha & Twister','Roll Paratha',350,'roll-paratha.jpg','Chicken roll paratha.'],
+['Roll Paratha & Twister','Twister Roll',400,'twister-roll.jpg','Crispy chicken twister roll.'],
+['Roll Paratha & Twister','Zinger Paratha',400,'zinger-paratha.jpg','Zinger chicken in paratha.'],
+['Platters & Fries','Platter Shawarma (3 Bread)',800,'platter-shawarma.jpg','Shawarma platter with 3 breads.'],
+['Platters & Fries','Special Chitto Platter',850,'special-chitto-platter.jpg','3 bread, jalapeno and olives.'],
+['Platters & Fries','Taco Platter',900,'taco-platter.jpg','2 parathas, sauce, jalapeno and sauces.'],
+['Platters & Fries','Regular Fries',150,'zinger-paratha.jpg','Crispy regular fries.'],
+['Soup','Plain Soup',200,'plain-soup.jpg','Hot plain soup.'],
+['Soup','Egg Soup',250,'egg-soup.jpg','Egg soup with sliced egg on top.'],
+['Soup','Chicken Corn Soup',280,'chicken-corn-soup.jpg','Chicken, corn and egg soup.'],
+['Lemon Soda','Lemon Soda',120,'lemon-soda.jpg','Fresh lemon soda.'],
+['Lemon Soda','Blueberry Soda',199,'blueberry-soda.jpg','Blueberry soda.'],
+['Lemon Soda','Peach Soda',199,'mango-soda.jpg','Peach soda.'],
+['Lemon Soda','Mint Soda',180,'mint-soda.jpg','Mint soda.'],
+['Lemon Soda','Pineapple Soda',180,'pineapple-soda.jpg','Pineapple soda.'],
+['Lemon Soda','Mango Soda',180,'mango-soda.jpg','Mango soda.'],
+['Lemon Soda','Strawberry Soda',180,'strawberry-soda.jpg','Strawberry soda.'],
+['Beverage','Drink 350ml',100,'drink-350ml.jpg','Cold drink 350ml.'],
+['Beverage','Drink 500ml',150,'drink-500ml.jpg','Cold drink 500ml.'],
+['Beverage','Drink 1 Litre',200,'drink-1litre.jpg','Cold drink 1 litre.'],
+['Beverage','Drink 1.5 Litre',250,'drink-1.5litre.jpg','Cold drink 1.5 litre.'],
+['Extras','Extra Chicken',330,'regular-shawarma.jpg','Extra chicken portion.'],
+['Extras','White Sauce Dip',50,'white-sauce-dip.jpg','White special sauce dip.'],
+['Extras','Spicy Sauce Dip',50,'spicy-dip.jpg','Spicy sauce dip.']].map((x,i)=>({id:i,cat:x[0],name:x[1],price:x[2],img:'menu/'+x[3],desc:x[4],out:false}));
+function getMenu(){try{return JSON.parse(localStorage.getItem('chittoMenuAdmin'))||structuredClone(DEFAULT_MENU)}catch(e){return structuredClone(DEFAULT_MENU)}}
+function setMenu(m){localStorage.setItem('chittoMenuAdmin',JSON.stringify(m));renderMenuMgr()}
+function renderMenuMgr(){let m=getMenu(),q='',cf2='All';
+document.getElementById('menuList').innerHTML=m.map((x,i)=>({x,i})).filter(o=>(cf2=='All'||o.x.cat==cf2)&&o.x.name.toLowerCase().includes(q)).map(({x,i})=>`<div class="menuRow"><img src="${x.img}"><div style="flex:1;min-width:140px"><b>${x.name}</b><br><small style="color:#CDBFA8">${x.cat}</small></div><input type="number" value="${x.price}" style="width:100px" onchange="updItem(${i},'price',+this.value)"><label>In stock <input type="checkbox" ${x.out?'':'checked'} onchange="updItem(${i},'out',!this.checked)"></label><button onclick="editItem(${i})">Edit</button><button class="del" onclick="removeItemAdmin(${i})">Delete</button></div>`).join('');
+let cf=JSON.parse(localStorage.getItem('chittoConfigAdmin')||'{}');cfgDelivery.value=cf.deliveryCharge??150;cfgMin.value=cf.minOrder??500;cfgWa.value=cf.whatsapp||'923085084168'}
+function updItem(i,k,v){let m=getMenu();m[i][k]=v;setMenu(m)}
+function removeItemAdmin(i){if(!confirm('Is item ko delete karna hai?'))return;let m=getMenu();m.splice(i,1);setMenu(m);toast.textContent='Item delete ho gaya';setTimeout(()=>toast.textContent='',3000)}
+function editItem(i){let x=getMenu()[i],p=document.getElementById('editPanel');p.style.display='block';p.innerHTML=`<div style="display:flex;justify-content:space-between"><h2 style="margin:0">Edit item</h2><button onclick="editPanel.style.display='none'">✕</button></div><img src="${x.img}" style="width:100%;height:256px;object-fit:contain;background:#fff;border-radius:6px"><label style="display:block;text-align:center;border:1px solid #6B5638;border-radius:10px;padding:12px;cursor:pointer">Change photo<input type="file" accept="image/*" style="display:none" onchange="picItem(${i},this)"></label><label>Item name<input id="eName" value="${x.name}"></label><label>Category<select id="eCat">${['Shawarma','Roll Paratha & Twister','Platters & Fries','Soup','Lemon Soda','Beverage','Extras'].map(c=>`<option ${c==x.cat?'selected':''}>${c}</option>`).join('')}</select></label><label>Price (Rs.)<input type="number" id="ePrice" value="${x.price}"></label><label>Description<textarea id="eDesc" rows="4" style="height:100px;padding:12px">${x.desc||''}</textarea></label><label><input type="checkbox" id="eStock" ${x.out?'':'checked'} style="width:22px;height:22px"> In stock</label><div style="display:flex;gap:8px"><button onclick="saveEdit(${i})">Save changes</button><button onclick="editPanel.style.display='none'">Cancel</button><button class="del" onclick="removeItemAdmin(${i})">Delete</button></div>`}
+function saveEdit(i){let m=getMenu();Object.assign(m[i],{name:eName.value,cat:eCat.value,price:+ePrice.value,desc:eDesc.value,out:!document.getElementById('eStock').checked});setMenu(m);editPanel.style.display='none'}
+function addItemAdmin(){let m=getMenu();m.push({cat:'Shawarma',name:'New Item',price:100,img:'menu/regular-shawarma.jpg',desc:'',out:false});setMenu(m)}
+function picItem(i,input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>updItem(i,'img',r.result);r.readAsDataURL(f)}
+function saveCfg(){localStorage.setItem('chittoConfigAdmin',JSON.stringify({deliveryCharge:+cfgDelivery.value,minOrder:+cfgMin.value,whatsapp:cfgWa.value}));toast.textContent='Settings save ho gayi';setTimeout(()=>toast.textContent='',3000)}
+</script><div id="settingsTab"><div class="card"><h2>Settings</h2><label>Delivery charge<input type="number" id="setDelivery" value="150"></label><label>Minimum order<input type="number" id="setMin" value="500"></label><label>Cheese price per slice<input type="number" id="setCheese" value="50"></label><label>WhatsApp number<input id="setWa" value="923085084168"></label><button onclick="saveSettings()">Save settings</button></div></div><div id="editPanel"></div><div id="toast"></div></div>
+<script>
+function saveSettings(){localStorage.setItem('chittoConfigAdmin',JSON.stringify({deliveryCharge:+setDelivery.value,minOrder:+setMin.value,whatsapp:setWa.value}));localStorage.setItem('chittoCheesePrice',setCheese.value);toast.textContent='Settings save ho gayi';setTimeout(()=>toast.textContent='',3000)}
+let soundOn=true,lastCount=0;
+async function hash(s){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+loginMsg.textContent=localStorage.getItem('chittoAdminHash')?'Password likho':'Pehli dafa apna admin password set karo';
+async function doLogin(){let h=await hash(pass.value),saved=localStorage.getItem('chittoAdminHash');if(!saved){localStorage.setItem('chittoAdminHash',h);saved=h}if(h==saved){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';render();renderMenuMgr();setInterval(render,5000)}else alert('Password ghalat hai')}
+function orders(){return JSON.parse(localStorage.getItem('chittoOrders')||'[]')}
+function save(o){localStorage.setItem('chittoOrders',JSON.stringify(o))}
+function beep(){if(!soundOn)return;let a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(a.destination);o.start();setTimeout(()=>o.stop(),700)}
+function saveCheesePrice(){localStorage.setItem('chittoCheesePrice',document.getElementById('cheesePriceInput').value||50);alert('Cheese price save ho gaya')}
+function backup3(){let cut=Date.now()-3*864e5,o=orders().filter(x=>new Date(x.time).getTime()>=cut);let b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='chitto-orders-3din-backup.json';l.click()}
+function render(){document.getElementById('cheesePriceInput').value=localStorage.getItem('chittoCheesePrice')||50;let o=orders();if(document.getElementById('rangeSel')?.value=='3'){let cut=Date.now()-3*864e5;o=o.filter(x=>new Date(x.time).getTime()>=cut)}if(o.length>lastCount&&lastCount)beep();lastCount=o.length;
+let done=o.filter(x=>x.status=='Completed');document.getElementById('pendCount').textContent='('+o.filter(x=>!['Completed','Rejected','Cancelled'].includes(x.status)).length+')';stats.innerHTML=`<div class="card">Total orders: ${o.length} • Pending: ${o.filter(x=>!['Completed','Rejected','Cancelled'].includes(x.status)).length} • Completed: ${done.length} • Sales: Rs. ${done.reduce((s,x)=>s+x.total,0)}</div>`;
+ordersEl=document.getElementById('orders');
+let cols=['Received','Preparing','On the way','Completed','Cancelled'];
+ordersEl.innerHTML=cols.map(c=>{let list=o.filter(x=>x.status==c||(c=='Cancelled'&&x.status=='Rejected'));return `<div class="boardCol"><h3>${c}<span>${list.length}</span></h3>${list.length?list.slice().reverse().map(x=>`<div class="card" style="margin-bottom:12px"><b>${x.id}</b><br>${x.name} • ${x.phone}<br><small>${x.area}</small><br>${x.items.map(i=>i.qty+' x '+i.name).join(', ')}<br><b>Rs. ${x.total}</b> Cash<br>
+${c=='Received'?`<button onclick="moveOrder('${x.id}','Preparing')">Start preparing</button>`:''}
+${c=='Preparing'?`<input id="rd-${x.id}" placeholder="Rider name" value="${x.rider||''}"><button onclick="moveOrder('${x.id}','On the way')">Send with rider</button>`:''}
+${c=='On the way'?`<button onclick="moveOrder('${x.id}','Completed')">Mark completed</button>`:''}
+${['Received','Preparing','On the way'].includes(c)?`<a target="_blank" href="https://wa.me/92${x.phone.replace(/^0/,'')}?text=${encodeURIComponent('Order '+x.id+' status: '+x.status)}"><button>WhatsApp</button></a><button class="del" onclick="cancelOrder('${x.id}')">Cancel order</button>`:''}
+</div>`).join(''):'<p>Abhi koi order nahi</p>'}</div>`}).join('')}
+function moveOrder(id,st){let o=orders(),x=o.find(y=>y.id==id);x.status=st;let r=document.getElementById('rd-'+id);if(r)x.rider=r.value;save(o);render();toast.textContent='Order update ho gaya';setTimeout(()=>toast.textContent='',3000)}
+function cancelOrder(id){let reason=prompt('Cancel reason');if(!reason)return;let o=orders(),x=o.find(y=>y.id==id);x.status='Cancelled';x.reason=reason;save(o);render()}
+function update(id){let o=orders(),x=o.find(y=>y.id==id);x.status=document.getElementById('st-'+id).value;x.reason=document.getElementById('rs-'+id).value;x.rider=document.getElementById('rd-'+id).value;if(['Rejected','Cancelled'].includes(x.status)&&!x.reason)return alert('Reason lazmi hai');save(o);render()}
+</script></body></html>
