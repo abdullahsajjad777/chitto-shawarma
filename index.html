@@ -30,8 +30,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border-radius:10
 <p id="openStatus"></p>
 <div class="notice"><b>Delivery location</b><p class="muted">Location allow karo taake Islamabad check ho jaye. Deny karo to area select kar ke address likh sakte ho.</p><button class="btn" onclick="checkLocation()">Allow Location</button> <span id="locMsg"></span></div>
 <div class="cats" id="cats"></div><div class="grid" id="grid"></div>
-<section class="notice"><h3>Track Order</h3><input id="trackId" placeholder="Order ID"><input id="trackPhone" placeholder="Phone number"><button class="btn" onclick="track()">Track</button><p id="trackOut"></p></section>
-<section class="notice"><h3>Reviews</h3><div id="reviews"></div><input id="revName" placeholder="Your name"><select id="revStars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><textarea id="revText" placeholder="Review"></textarea><button class="btn" onclick="addReview()">Add Review</button></section>
+
+
 <p class="muted">Delivery: 0308-5084168 • Easypaisa / JazzCash available at shop • Online payment: Cash on Delivery only</p>
 </div></main>
 <button id="cartBtn" onclick="openCart()">Cart • Rs. 0</button>
@@ -65,16 +65,16 @@ const MENU=[
 ['Beverage','Drink 500ml',150,'drink-500ml.jpg','Cold drink 500ml.'],
 ['Beverage','Drink 1 Litre',200,'drink-1litre.jpg','Cold drink 1 litre.'],
 ['Beverage','Drink 1.5 Litre',250,'drink-1.5litre.jpg','Cold drink 1.5 litre.'],
-['Extras','Extra Chicken',330,'extra-chicken.webp','For platter, if you need extra chicken.'],
+['Extras','Extra Chicken',330,'extra-chicken.jpg','For platter, if you need extra chicken.'],
 ['Extras','White Sauce Dip',50,'white-sauce-dip.jpg','White special sauce dip.'],
 ['Extras','Spicy Sauce Dip',50,'spicy-dip.jpg','Spicy sauce dip.']].map((x,i)=>({id:i,cat:x[0],name:x[1],price:x[2],img:'menu/'+x[3],desc:x[4]}));
 try{let ov=JSON.parse(localStorage.getItem('chittoMenuAdmin')||'null');if(ov&&ov.length){MENU.length=0;ov.forEach((x,i)=>MENU.push({...x,id:i}))}let cf=JSON.parse(localStorage.getItem('chittoConfigAdmin')||'null');if(cf)Object.assign(CONFIG,cf)}catch(e){}
 let cart=JSON.parse(localStorage.getItem('chittoCart')||'[]'),outside=false,cat='All';
 const cats=['All',...new Set(MENU.map(x=>x.cat))];
-catsEl=document.getElementById('cats');catsEl.innerHTML=cats.map(c=>`<button class="${c=='All'?'':'off'}" onclick="setCat('${c}',this)">${c}</button>`).join('');
+catsEl=document.getElementById('cats');catsEl.innerHTML=cats.map(c=>`<button class="${c=='All'?'':'off'}" onclick="setCat('${c}',this)" >${c=='Beverage'?'Drinks':c}</button>`).join('');
 function setCat(c,b){cat=c;[...catsEl.children].forEach(x=>x.classList.add('off'));b.classList.remove('off');render()}
 function render(){let groups=[['Shawarma','Shawarma'],['Roll Paratha & Twister','Rolls'],['Platters & Fries','Platters'],['Lemon Soda','Soda'],['Soup','Soup'],['Extras','Dips & Extras'],['Beverage','Drinks']];
-document.getElementById('grid').innerHTML=groups.filter(g=>cat=='All'||cat==g[0]).map(g=>{let items=MENU.filter(x=>x.cat==g[0]);return items.length?`<div style="grid-column:1/-1;margin:26px 0 4px"><h3 style="font-size:32px;margin:0;color:#fff7e8">${g[1]} <span class="gold">—</span></h3><div style="height:3px;width:90px;background:linear-gradient(90deg,#c9a227,transparent);border-radius:99px;margin-top:8px"></div></div>`+items.map(x=>`<article class="card"><img loading="lazy" src="${x.img}"><div><h3>${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p>${x.out?'<button class="btn" disabled style="opacity:.5">Out of Stock</button>':`<button class="btn" onclick="customize(${x.id})">Add to Cart</button>`}</div></article>`).join(''):''}).join('')}
+document.getElementById('grid').innerHTML=groups.filter(g=>cat=='All'||cat==g[0]).map(g=>{let items=MENU.filter(x=>x.cat==g[0]);return items.length?`<div style="grid-column:1/-1;margin:26px 0 4px"><h3 style="font-size:32px;margin:0;color:#fff7e8">${g[1]} <span class="gold">—</span></h3><div style="height:3px;width:90px;background:linear-gradient(90deg,#c9a227,transparent);border-radius:99px;margin-top:8px"></div></div>`+items.map(x=>`<article class="card"><img src="${x.img}"><div><h3>${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p>${x.out?'<button class="btn" disabled style="opacity:.5">Out of Stock</button>':`<button class="btn" onclick="customize(${x.id})">Add to Cart</button>`}</div></article>`).join(''):''}).join('')}
 let curItem=null,cheeseQty=0,itemQty=1;
 function cheesePrice(){return +localStorage.getItem('chittoCheesePrice')||50}
 function cheeseAllowed(x){return ['Shawarma','Platters & Fries','Roll Paratha & Twister'].includes(x.cat)}
@@ -110,7 +110,7 @@ function checkLocation(){if(!navigator.geolocation)return locMsg.textContent='Lo
 function renderReviews(){let r=JSON.parse(localStorage.getItem('chittoReviews')||'[]');reviews.innerHTML=r.length?r.map(x=>`<p>${'★'.repeat(x.stars)} <b>${x.name}</b><br>${x.text}</p>`).join(''):'<p class="muted">Abhi reviews nahi.</p>'}
 function addReview(){let r=JSON.parse(localStorage.getItem('chittoReviews')||'[]');r.unshift({name:revName.value||'Customer',stars:+revStars.value,text:revText.value});localStorage.setItem('chittoReviews',JSON.stringify(r));renderReviews()}
 document.getElementById('openStatus').textContent=isOpen()?'🟢 Shop Open hai':'🔴 Shop Closed hai — Open 1:00 PM – 1:00 AM';
-render();save();renderReviews();
+render();save();
 // existing scroll animation
 const vid=document.getElementById('vid'),title=document.getElementById('title'),kicker=document.getElementById('kicker'),textEl=document.getElementById('text'),logoEl=document.getElementById('logo'),smokeEl=document.getElementById('smoke');
 const scenes=[[0,'FIRE & FLESH','BORN IN FIRE.<br>MADE TO BE REMEMBERED.'],[.25,'02.','THE CARVING<br>- AN ART FORM'],[.5,'03.','THE BUILD — FRESH<br>& UNCOMPROMISING'],[.75,'04.','THE REVEAL —<br>EXPERIENCE THE FLAVOUR']];
