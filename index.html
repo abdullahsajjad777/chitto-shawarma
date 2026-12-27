@@ -20,15 +20,27 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border-radius:10
 @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}dialog{width:96vw}}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card h3{font-size:16px}.card p{font-size:13px}.price{font-size:17px}.btn{padding:10px 12px;font-size:14px}#cartBtn{right:12px;left:12px;bottom:14px;text-align:center}h2{font-size:30px!important}}
 @media(max-width:380px){.grid{grid-template-columns:1fr}.card img{height:180px}}
+</style><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"><style>
+body{background:#120D09;color:#F7EFE0;font-family:'DM Sans',sans-serif}h1,h2,h3{font-family:Fraunces,serif;font-weight:700;color:#F0C24B!important}
+#menu{background:#120D09;padding:28px 20px 110px}.wrap{max-width:1120px;margin:auto}.muted{color:#CDBFA8}.gold,.price{color:#F0C24B!important}
+.btn,.cats button{min-height:44px;border-radius:999px;background:#F0C24B;color:#120D09;font-family:'DM Sans'}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #F0C24B;outline-offset:2px}
+.card{background:#1E160E;border-radius:16px;display:flex;flex-direction:column}.card>div{display:flex;flex-direction:column;flex:1}.card .price{margin-top:auto;font-size:24px}
+.grid{grid-template-columns:repeat(4,1fr)}@media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+.cats{position:sticky;top:0;z-index:15;background:#120D09;overflow-x:auto;flex-wrap:nowrap}
+.notice{background:#241A10;border:1px solid #6B5120;border-radius:16px}
+#cartBtn{left:20px;right:20px;bottom:16px;background:#F0C24B;color:#120D09;border-radius:16px;min-height:56px;display:flex;justify-content:space-between;align-items:center;padding:8px 16px}
+.tag{display:inline-block;border:1px solid #6B5120;border-radius:999px;padding:8px 14px;margin:4px 4px 4px 0;color:#CDBFA8}
+#openStatus{display:inline-block;background:#123d22;color:#7ee787;border-radius:999px;padding:8px 14px;font-weight:700}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{flex-direction:row}.card img{width:112px!important;height:auto!important;aspect-ratio:auto;object-fit:cover!important}.card>div{flex:1}}
 </style></head><body>
 <div id="stage"><video id="vid" muted playsinline preload="auto"></video></div><div class="smoke" id="smoke"></div>
 <div id="text"><p class="small" id="kicker">FIRE &amp; FLESH</p><h1 id="title">BORN IN FIRE.<br>MADE TO BE REMEMBERED.</h1><p>Scroll down for menu ↓</p></div>
 <img class="logo-top" id="logo" src="logo.png"><div class="spacer"></div>
 <main id="menu"><div class="wrap">
 <h2 style="font-size:38px;margin:0">Chitto <span class="gold">Shawarma</span></h2>
-<p class="muted">G-9 Markaz, Islamabad • Open 1:00 PM – 1:00 AM • Delivery 45–60 min • Cash on Delivery • Minimum order Rs. 500 (food only)</p>
+<p class="muted">G-9 Markaz, Islamabad</p><span class="tag">Delivery 45–60 min</span><span class="tag">Cash on Delivery</span><span class="tag">Minimum order Rs. 500 (food only)</span>
 <p id="openStatus"></p>
-<div class="notice"><b>Delivery location</b><p class="muted">Location allow karo taake Islamabad check ho jaye. Deny karo to area select kar ke address likh sakte ho.</p><button class="btn" onclick="checkLocation()">Allow Location</button> <span id="locMsg"></span></div>
+<div class="notice"><b>Delivery kahan karni hai?</b><p class="muted">Location allow karo ya apna area select karo.</p><button class="btn" onclick="checkLocation()">Allow Location</button> <button class="btn" style="background:transparent;color:#F0C24B;border:1px solid #F0C24B" onclick="document.getElementById('areaBox').style.display='block'">Area select karo</button> <span id="locMsg"></span><div id="areaBox" style="display:none"><select id="areaSel"></select><input placeholder="Address likho"></div></div>
 <div class="cats" id="cats"></div><div class="grid" id="grid"></div>
 
 
@@ -74,7 +86,7 @@ const cats=['All',...new Set(MENU.map(x=>x.cat))];
 catsEl=document.getElementById('cats');catsEl.innerHTML=cats.map(c=>`<button class="${c=='All'?'':'off'}" onclick="setCat('${c}',this)" >${c=='Beverage'?'Drinks':c}</button>`).join('');
 function setCat(c,b){cat=c;[...catsEl.children].forEach(x=>x.classList.add('off'));b.classList.remove('off');render()}
 function render(){let groups=[['Shawarma','Shawarma'],['Roll Paratha & Twister','Rolls'],['Platters & Fries','Platters'],['Lemon Soda','Soda'],['Soup','Soup'],['Extras','Dips & Extras'],['Beverage','Drinks']];
-document.getElementById('grid').innerHTML=groups.filter(g=>cat=='All'||cat==g[0]).map(g=>{let items=MENU.filter(x=>x.cat==g[0]);return items.length?`<div style="grid-column:1/-1;margin:26px 0 4px"><h3 style="font-size:32px;margin:0;color:#fff7e8">${g[1]} <span class="gold">—</span></h3><div style="height:3px;width:90px;background:linear-gradient(90deg,#c9a227,transparent);border-radius:99px;margin-top:8px"></div></div>`+items.map(x=>`<article class="card"><img src="${x.img}"><div><h3>${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p>${x.out?'<button class="btn" disabled style="opacity:.5">Out of Stock</button>':`<button class="btn" onclick="customize(${x.id})">Add to Cart</button>`}</div></article>`).join(''):''}).join('')}
+document.getElementById('grid').innerHTML=groups.filter(g=>cat=='All'||cat==g[0]).map(g=>{let items=MENU.filter(x=>x.cat==g[0]);return items.length?`<div style="grid-column:1/-1;margin:26px 0 4px"><h3 style="font-size:32px;margin:0;color:#fff7e8">${g[1]} <span class="gold">—</span></h3><div style="height:3px;width:90px;background:linear-gradient(90deg,#c9a227,transparent);border-radius:99px;margin-top:8px"></div></div>`+items.map(x=>`<article class="card"><img src="${x.img}"><div><h3>${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p>${x.out?'<button class="btn" disabled style="opacity:.5">Out of Stock</button>':(cart.filter(c=>c.name==x.name).reduce((s,c)=>s+c.qty,0)>0?`<span class="qty"><button onclick="chgCardQty(${x.id},-1)">−</button> <b>${cart.filter(c=>c.name==x.name).reduce((s,c)=>s+c.qty,0)}</b> <button onclick="chgCardQty(${x.id},1)">+</button></span>`:`<button class="btn" onclick="customize(${x.id})">+ Add</button>`)}</div></article>`).join(''):''}).join('')}
 let curItem=null,cheeseQty=0,itemQty=1;
 function cheesePrice(){return +localStorage.getItem('chittoCheesePrice')||50}
 function cheeseAllowed(x){return ['Shawarma','Platters & Fries','Roll Paratha & Twister'].includes(x.cat)}
@@ -91,7 +103,8 @@ function updPop(){let cq=document.getElementById('cheeseQtyEl');if(cq)cq.textCon
 function addItem(){let x=curItem,ins=(document.getElementById('specialIns')?.value||'').trim(),cp=cheeseAllowed(x)?cheesePrice():0,cq=cheeseAllowed(x)?cheeseQty:0,unit=x.price+cp*cq,opts=[];
 if(cq)opts.push('Cheese x '+cq);if(ins)opts.push('Instructions: '+ins);
 cart.push({name:x.name,cat:x.cat,basePrice:x.price,cheeseQty:cq,cheesePrice:cp,cheeseCharges:cp*cq*itemQty,specialInstructions:ins,price:unit,qty:itemQty,total:unit*itemQty,opts:opts.join(', ')});save();itemDlg.close()}
-function save(){localStorage.setItem('chittoCart',JSON.stringify(cart));document.getElementById('cartBtn').textContent='Cart • Rs. '+cart.reduce((s,x)=>s+(+x.price||0)*(+x.qty||0),0)}
+function chgCardQty(id,n){let x=MENU[id],i=cart.findIndex(c=>c.name==x.name);if(i<0){if(n>0)cart.push({name:x.name,price:x.price,qty:1,opts:''})}else{cart[i].qty+=n;if(cart[i].qty<1)cart.splice(i,1)}save();render()}
+function save(){localStorage.setItem('chittoCart',JSON.stringify(cart));let t=cart.reduce((s,x)=>s+(+x.price||0)*(+x.qty||0),0);document.getElementById('cartBtn').innerHTML='<span>'+(t<500&&t>0?'Rs. '+(500-t)+' aur add karo • ':'')+'Total Rs. '+t+'</span><span style="background:#120D09;color:#F0C24B;padding:10px 18px;border-radius:999px">View cart</span>'}
 function openCart(){let sub=cart.reduce((s,x)=>s+(+x.price||0)*(+x.qty||0),0),need=Math.max(0,CONFIG.minOrder-sub),d=document.getElementById('cartDlg');
 d.innerHTML=`<h3>Your Cart</h3>${cart.length?cart.map((x,i)=>`<div class="row"><span><b>${x.name}</b><br><small>${x.opts}</small><br>Rs. ${x.price*x.qty}</span><span class="qty"><button onclick="chg(${i},-1)">-</button> ${x.qty} <button onclick="chg(${i},1)">+</button> <button onclick="chg(${i},-999)">×</button></span></div>`).join(''):'<p>Cart empty hai.</p>'}
 <p>Subtotal: Rs. ${sub}<br>Delivery: Rs. ${CONFIG.deliveryCharge}<br><b>Grand Total: Rs. ${sub+CONFIG.deliveryCharge}</b></p>
@@ -109,7 +122,7 @@ function track(){let o=JSON.parse(localStorage.getItem('chittoOrders')||'[]').fi
 function checkLocation(){if(!navigator.geolocation)return locMsg.textContent='Location available nahi, area select karo.';navigator.geolocation.getCurrentPosition(p=>{let{latitude:la,longitude:lo}=p.coords;outside=!(la>33.55&&la<33.78&&lo>72.92&&lo<73.28);locMsg.textContent=outside?'Location Islamabad se bahar hai — ordering block hai.':'Location Islamabad mein hai.'},()=>{locMsg.textContent='Permission deny — area select kar ke address likho.'})}
 function renderReviews(){let r=JSON.parse(localStorage.getItem('chittoReviews')||'[]');reviews.innerHTML=r.length?r.map(x=>`<p>${'★'.repeat(x.stars)} <b>${x.name}</b><br>${x.text}</p>`).join(''):'<p class="muted">Abhi reviews nahi.</p>'}
 function addReview(){let r=JSON.parse(localStorage.getItem('chittoReviews')||'[]');r.unshift({name:revName.value||'Customer',stars:+revStars.value,text:revText.value});localStorage.setItem('chittoReviews',JSON.stringify(r));renderReviews()}
-document.getElementById('openStatus').textContent=isOpen()?'🟢 Shop Open hai':'🔴 Shop Closed hai — Open 1:00 PM – 1:00 AM';
+let os=document.getElementById('openStatus');os.textContent=isOpen()?'● Shop Open hai, 1:00 PM – 1:00 AM':'● Shop Closed hai, 1:00 PM – 1:00 AM';if(!isOpen())os.style.cssText='background:#4a1414;color:#ff9c9c';document.getElementById('areaSel').innerHTML=AREAS.map(a=>`<option>${a}</option>`).join('');
 render();save();
 // existing scroll animation
 const vid=document.getElementById('vid'),title=document.getElementById('title'),kicker=document.getElementById('kicker'),textEl=document.getElementById('text'),logoEl=document.getElementById('logo'),smokeEl=document.getElementById('smoke');
