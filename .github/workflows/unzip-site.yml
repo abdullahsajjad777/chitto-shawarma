@@ -1,0 +1,42 @@
+name: Unzip site
+on:
+  push:
+    paths:
+      - 'chitto-shawarma.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip into repository root
+        run: |
+          set -e
+          rm -rf /tmp/site
+          mkdir -p /tmp/site
+          unzip -o chitto-shawarma.zip -d /tmp/site
+          rm -rf /tmp/site/__MACOSX
+          SRC=/tmp/site
+          if [ ! -f "$SRC/index.html" ] && [ ! -f "$SRC/animation.mp4" ]; then
+            inner=$(find /tmp/site -mindepth 2 -maxdepth 3 \( -name index.html -o -name animation.mp4 \) | head -n 1)
+            if [ -n "$inner" ]; then SRC=$(dirname "$inner"); fi
+          fi
+          echo "Extracting from: $SRC"
+          find "$SRC" -type f -printf '%P %s bytes\n' | sort
+          cp -a "$SRC"/. .
+          rm -rf __MACOSX
+          rm -f chitto-shawarma.zip
+          rm -f .github/workflows/unzip-site.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update chitto-shawarma root site files"
+            git push
+          fi
