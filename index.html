@@ -117,7 +117,7 @@ const scenes=[[0,'FIRE & FLESH','BORN IN FIRE.<br>MADE TO BE REMEMBERED.'],[.25,
 function setSrc(){let s=innerHeight>innerWidth?'animation-mobile.mp4':'animation.mp4';if(!vid.src.endsWith(s)){vid.src=s;vid.load()}}
 vid.addEventListener('loadedmetadata',()=>{vid.pause()});
 addEventListener('pageshow',()=>{setSrc();vid.load()});addEventListener('resize',setSrc);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vid.load()});setSrc();
-let cur=0;function loop(){let target=Math.min(1,scrollY/(innerHeight*4));cur+=(target-cur)*0.08;if(vid.duration&&Math.abs(vid.currentTime-cur*vid.duration)>.03)vid.currentTime=cur*vid.duration;let s=scenes[0];scenes.forEach(x=>{if(cur>=x[0])s=x});kicker.textContent=s[1];title.innerHTML=s[2];let hide=scrollY>innerHeight*3.7;textEl.style.opacity=hide?0:1;logoEl.style.opacity=hide?0:1;smokeEl.style.opacity=hide?0:1;requestAnimationFrame(loop)}loop();
+let cur=0;function loop(){let target=Math.min(1,scrollY/(innerHeight*4));cur+=(target-cur)*0.05;if(vid.duration&&Math.abs(vid.currentTime-cur*vid.duration)>.03)vid.currentTime=cur*vid.duration;let s=scenes[0];scenes.forEach(x=>{if(cur>=x[0])s=x});kicker.textContent=s[1];title.innerHTML=s[2];let hide=scrollY>innerHeight*3.7;textEl.style.opacity=hide?0:1;logoEl.style.opacity=hide?0:1;smokeEl.style.opacity=0;requestAnimationFrame(loop)}loop();
 </script></body></html>
 <script>
 function renderActive(){let el=document.getElementById('activeOrder');if(!el)return;let o=null;try{o=JSON.parse(localStorage.getItem('chittoActiveOrder')||'null')}catch(e){}
