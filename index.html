@@ -81,14 +81,14 @@ function cheeseAllowed(x){return ['Shawarma','Platters & Fries','Roll Paratha & 
 function customize(id){curItem=MENU[id];cheeseQty=0;itemQty=1;let x=curItem,d=document.getElementById('itemDlg'),allow=cheeseAllowed(x);
 d.innerHTML=`<button onclick="itemDlg.close()" style="float:right;background:none;border:0;color:#e8c15a;font-size:28px;cursor:pointer">×</button><img src="${x.img}" style="width:100%;height:240px;object-fit:contain;border-radius:14px"><h3 style="font-size:28px;margin:14px 0 4px">${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p>
 ${allow?`<div style="background:#1a130d;border:1px solid #4a3820;border-radius:14px;padding:14px;margin:14px 0"><label style="display:flex;justify-content:space-between;align-items:center"><b>Cheese</b><input type="checkbox" id="cheeseOn" style="width:22px;height:22px" onchange="toggleCheese()"></label><div id="cheeseCtl" style="display:none;justify-content:space-between;align-items:center;margin-top:12px"><span>Cheese slices</span><span><button class="btn" onclick="chgCheese(-1)">-</button> <b id="cheeseQtyEl">0</b> <button class="btn" onclick="chgCheese(1)">+</button></span></div></div>`:''}
-<label>Special Instructions<input id="specialIns" placeholder="Less spicy, extra crispy, cut into pieces..."></label>
+${allow?`<label>Special Instructions<input id="specialIns" placeholder="Less spicy, extra crispy, cut into pieces..."></label>`:``}
 <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0"><b>Quantity</b><span><button class="btn" onclick="chgQty(-1)">-</button> <b id="itemQtyEl">1</b> <button class="btn" onclick="chgQty(1)">+</button></span></div>
 <button class="btn" style="width:100%;font-size:18px" onclick="addItem()">Add to Cart • <span id="popTotal"></span></button>`;if(!d.open)d.showModal();updPop()}
 function toggleCheese(){let on=document.getElementById('cheeseOn').checked;document.getElementById('cheeseCtl').style.display=on?'flex':'none';cheeseQty=on?Math.max(1,cheeseQty):0;updPop()}
 function chgCheese(n){cheeseQty=Math.max(0,cheeseQty+n);if(!cheeseQty)document.getElementById('cheeseOn').checked=false;updPop()}
 function chgQty(n){itemQty=Math.max(1,itemQty+n);updPop()}
 function updPop(){let cq=document.getElementById('cheeseQtyEl');if(cq)cq.textContent=cheeseQty;document.getElementById('itemQtyEl').textContent=itemQty;document.getElementById('popTotal').textContent='Rs. '+(curItem.price*itemQty+cheesePrice()*cheeseQty*itemQty)}
-function addItem(){let x=curItem,ins=document.getElementById('specialIns').value.trim(),cp=cheeseAllowed(x)?cheesePrice():0,cq=cheeseAllowed(x)?cheeseQty:0,unit=x.price+cp*cq,opts=[];
+function addItem(){let x=curItem,ins=(document.getElementById('specialIns')?.value||'').trim(),cp=cheeseAllowed(x)?cheesePrice():0,cq=cheeseAllowed(x)?cheeseQty:0,unit=x.price+cp*cq,opts=[];
 if(cq)opts.push('Cheese x '+cq);if(ins)opts.push('Instructions: '+ins);
 cart.push({name:x.name,cat:x.cat,basePrice:x.price,cheeseQty:cq,cheesePrice:cp,cheeseCharges:cp*cq*itemQty,specialInstructions:ins,price:unit,qty:itemQty,total:unit*itemQty,opts:opts.join(', ')});save();itemDlg.close()}
 function save(){localStorage.setItem('chittoCart',JSON.stringify(cart));document.getElementById('cartBtn').textContent='Cart • Rs. '+cart.reduce((s,x)=>s+(+x.price||0)*(+x.qty||0),0)}
