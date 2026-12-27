@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chitto Shawarma — G-9 Markaz Islamabad</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0705;color:#fff7e8;font-family:Arial,sans-serif}
+#stage{position:fixed;inset:0;z-index:0}#stage video{width:100%;height:100%;object-fit:cover}
+#text{position:fixed;left:6vw;bottom:10vh;z-index:2}.small{color:#ffb347;letter-spacing:3px}h1{font-size:clamp(28px,5vw,60px);line-height:.95;margin:10px 0}
+.spacer{height:400vh;position:relative;z-index:1}.smoke{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(circle at 70% 30%,rgba(255,255,255,.18),transparent 40%);animation:smoke 6s ease-in-out infinite alternate}@keyframes smoke{from{transform:translateY(20px);opacity:.4}to{transform:translateY(-30px);opacity:.9}}
+.logo-top{position:fixed;left:2vw;top:2vh;width:90px;height:90px;border-radius:50%;z-index:3;object-fit:cover}
+#menu{position:relative;z-index:5;background:#0d0906;border-top:3px solid #c9a227;padding:28px 16px 110px;min-height:100vh}
+.wrap{max-width:1100px;margin:auto}.gold{color:#e8c15a}.muted{color:#d8c9ae}
+.cats{display:flex;gap:8px;overflow:auto;padding:10px 0}.cats button,.btn{background:#c9a227;color:#111;border:0;border-radius:999px;padding:11px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cats button.off{background:#2a2118;color:#fff7e8}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:#1a130d;border:1px solid #4a3820;border-radius:18px;overflow:hidden}.card img{width:100%;height:190px;object-fit:cover;background:#fff}.card div{padding:14px}.price{color:#e8c15a;font-weight:800;font-size:20px}
+#cartBtn{position:fixed;right:16px;bottom:76px;z-index:20;background:#c9a227;color:#111;border:0;border-radius:999px;padding:16px 20px;font-weight:900;box-shadow:0 8px 30px #000}
+dialog{border:1px solid #c9a227;border-radius:18px;background:#17100a;color:#fff7e8;width:min(560px,94vw);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.75)}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border-radius:10px;border:1px solid #6b532c;background:#fff8ec;color:#111}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #3a2c1c;padding:10px 0}.qty button{width:34px;height:34px;border-radius:50%;border:0;background:#c9a227;font-weight:900}
+.notice{background:#241a10;border:1px solid #c9a227;border-radius:14px;padding:14px;margin:14px 0}
+@media(max-width:640px){.logo-top{width:60px;height:60px}h1{font-size:28px}#text{left:5vw;bottom:8vh}.grid{grid-template-columns:1fr 1fr;gap:10px}.card img{height:120px}.card div{padding:10px}}
+</style></head><body>
+<div id="stage"><video id="vid" muted playsinline preload="auto"></video></div><div class="smoke" id="smoke"></div>
+<div id="text"><p class="small" id="kicker">FIRE &amp; FLESH</p><h1 id="title">BORN IN FIRE.<br>MADE TO BE REMEMBERED.</h1><p>Scroll down for menu ↓</p></div>
+<img class="logo-top" id="logo" src="logo.png"><div class="spacer"></div>
+<main id="menu"><div class="wrap">
+<h2 style="font-size:38px;margin:0">Chitto <span class="gold">Shawarma</span></h2>
+<p class="muted">G-9 Markaz, Islamabad • Open 1:00 PM – 1:00 AM • Delivery 45–60 min • Cash on Delivery • Minimum order Rs. 500 (food only)</p>
+<p id="openStatus"></p>
+<div class="notice"><b>Delivery location</b><p class="muted">Location allow karo taake Islamabad check ho jaye. Deny karo to area select kar ke address likh sakte ho.</p><button class="btn" onclick="checkLocation()">Allow Location</button> <span id="locMsg"></span></div>
+<div class="cats" id="cats"></div><div class="grid" id="grid"></div>
+<section class="notice"><h3>Track Order</h3><input id="trackId" placeholder="Order ID"><input id="trackPhone" placeholder="Phone number"><button class="btn" onclick="track()">Track</button><p id="trackOut"></p></section>
+<section class="notice"><h3>Reviews</h3><div id="reviews"></div><input id="revName" placeholder="Your name"><select id="revStars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><textarea id="revText" placeholder="Review"></textarea><button class="btn" onclick="addReview()">Add Review</button></section>
+<p class="muted">Delivery: 0308-5084168 • Easypaisa / JazzCash available at shop • Online payment: Cash on Delivery only</p>
+</div></main>
+<button id="cartBtn" onclick="openCart()">Cart • Rs. 0</button>
+<dialog id="itemDlg"></dialog><dialog id="cartDlg"></dialog>
+<script>
+const CONFIG={deliveryCharge:150,minOrder:500,whatsapp:'923085084168',openHour:13,closeHour:1};
+const AREAS=[...['H-8','G-7','G-8','G-9','G-10','G-11','F-8','F-10'].flatMap(s=>[1,2,3,4].map(n=>s+'/'+n)),'G-9 Markaz','G-10 Markaz','G-11 Markaz','F-8 Markaz','F-10 Markaz','Allama Iqbal Open University','Bahria University','Air University','NUML','Islamic University'];
+const MENU=[
+['Shawarma','Regular Shawarma',250,'regular-shawarma.jpg','Chicken, salad, white sauce in shawarma bread. Sweet corn / jalapeno / olives included.'],
+['Shawarma','Jumbo Shawarma',300,'jumbo-shawarma.jpg','Bigger chicken shawarma with salad and sauce.'],
+['Shawarma','Zinger Shawarma',350,'zinger-shawarma.jpg','Crispy zinger chicken, salad and sauce.'],
+['Shawarma','Arabic Shawarma',400,'arabic-shawarma.jpg','Arabic style chicken shawarma.'],
+['Roll Paratha & Twister','Roll Paratha',350,'roll-paratha.jpg','Chicken roll paratha.'],
+['Roll Paratha & Twister','Twister Roll',400,'twister-roll.jpg','Crispy chicken twister roll.'],
+['Roll Paratha & Twister','Zinger Paratha',400,'zinger-paratha.jpg','Zinger chicken in paratha.'],
+['Platters & Fries','Platter Shawarma (3 Bread)',800,'platter-shawarma.jpg','Shawarma platter with 3 breads.'],
+['Platters & Fries','Special Chitto Platter',850,'special-chitto-platter.jpg','3 bread, jalapeno and olives.'],
+['Platters & Fries','Taco Platter',900,'taco-platter.jpg','2 parathas, sauce, jalapeno and sauces.'],
+['Platters & Fries','Regular Fries',150,'zinger-paratha.jpg','Crispy regular fries.'],
+['Soup','Plain Soup',200,'plain-soup.jpg','Hot plain soup.'],
+['Soup','Egg Soup',250,'egg-soup.jpg','Egg soup with sliced egg on top.'],
+['Soup','Chicken Corn Soup',280,'chicken-corn-soup.jpg','Chicken, corn and egg soup.'],
+['Lemon Soda','Lemon Soda',120,'lemon-soda.jpg','Fresh lemon soda.'],
+['Lemon Soda','Blueberry Soda',199,'blueberry-soda.jpg','Blueberry soda.'],
+['Lemon Soda','Peach Soda',199,'mango-soda.jpg','Peach soda.'],
+['Lemon Soda','Mint Soda',180,'mint-soda.jpg','Mint soda.'],
+['Lemon Soda','Pineapple Soda',180,'pineapple-soda.jpg','Pineapple soda.'],
+['Lemon Soda','Mango Soda',180,'mango-soda.jpg','Mango soda.'],
+['Lemon Soda','Strawberry Soda',180,'strawberry-soda.jpg','Strawberry soda.'],
+['Beverage','Drink 350ml',100,'drink-350ml.jpg','Cold drink 350ml.'],
+['Beverage','Drink 500ml',150,'drink-500ml.jpg','Cold drink 500ml.'],
+['Beverage','Drink 1 Litre',200,'drink-1litre.jpg','Cold drink 1 litre.'],
+['Beverage','Drink 1.5 Litre',250,'drink-1.5litre.jpg','Cold drink 1.5 litre.'],
+['Extras','Extra Chicken',330,'regular-shawarma.jpg','Extra chicken portion.'],
+['Extras','White Sauce Dip',50,'white-sauce-dip.jpg','White special sauce dip.'],
+['Extras','Spicy Sauce Dip',50,'spicy-dip.jpg','Spicy sauce dip.']].map((x,i)=>({id:i,cat:x[0],name:x[1],price:x[2],img:'menu/'+x[3],desc:x[4]}));
+let cart=JSON.parse(localStorage.getItem('chittoCart')||'[]'),outside=false,cat='All';
+const cats=['All',...new Set(MENU.map(x=>x.cat))];
+catsEl=document.getElementById('cats');catsEl.innerHTML=cats.map(c=>`<button class="${c=='All'?'':'off'}" onclick="setCat('${c}',this)">${c}</button>`).join('');
+function setCat(c,b){cat=c;[...catsEl.children].forEach(x=>x.classList.add('off'));b.classList.remove('off');render()}
+function render(){let groups=[['Shawarma','Shawarma'],['Roll Paratha & Twister','Rolls'],['Platters & Fries','Platters'],['Lemon Soda','Soda'],['Soup','Soup'],['Extras','Dips & Extras'],['Beverage','Drinks']];
+document.getElementById('grid').innerHTML=groups.filter(g=>cat=='All'||cat==g[0]).map(g=>{let items=MENU.filter(x=>x.cat==g[0]);return items.length?`<div style="grid-column:1/-1;margin:26px 0 4px"><h3 style="font-size:32px;margin:0;color:#fff7e8">${g[1]} <span class="gold">—</span></h3><div style="height:3px;width:90px;background:linear-gradient(90deg,#c9a227,transparent);border-radius:99px;margin-top:8px"></div></div>`+items.map(x=>`<article class="card"><img loading="lazy" src="${x.img}"><div><h3>${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p><button class="btn" onclick="customize(${x.id})">Add to Cart</button></div></article>`).join(''):''}).join('')}
+let curItem=null,cheeseQty=0,itemQty=1;
+function cheesePrice(){return +localStorage.getItem('chittoCheesePrice')||50}
+function cheeseAllowed(x){return ['Shawarma','Platters & Fries','Roll Paratha & Twister'].includes(x.cat)}
+function customize(id){curItem=MENU[id];cheeseQty=0;itemQty=1;let x=curItem,d=document.getElementById('itemDlg'),allow=cheeseAllowed(x);
+d.innerHTML=`<button onclick="itemDlg.close()" style="float:right;background:none;border:0;color:#e8c15a;font-size:28px;cursor:pointer">×</button><img src="${x.img}" style="width:100%;height:240px;object-fit:cover;border-radius:14px"><h3 style="font-size:28px;margin:14px 0 4px">${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p>
+${allow?`<div style="background:#1a130d;border:1px solid #4a3820;border-radius:14px;padding:14px;margin:14px 0"><label style="display:flex;justify-content:space-between;align-items:center"><b>Cheese</b><input type="checkbox" id="cheeseOn" style="width:22px;height:22px" onchange="toggleCheese()"></label><div id="cheeseCtl" style="display:none;justify-content:space-between;align-items:center;margin-top:12px"><span>Cheese slices</span><span><button class="btn" onclick="chgCheese(-1)">-</button> <b id="cheeseQtyEl">0</b> <button class="btn" onclick="chgCheese(1)">+</button></span></div></div>`:''}
+<label>Special Instructions<input id="specialIns" placeholder="Less spicy, extra crispy, cut into pieces..."></label>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0"><b>Quantity</b><span><button class="btn" onclick="chgQty(-1)">-</button> <b id="itemQtyEl">1</b> <button class="btn" onclick="chgQty(1)">+</button></span></div>
+<button class="btn" style="width:100%;font-size:18px" onclick="addItem()">Add to Cart • <span id="popTotal"></span></button>`;if(!d.open)d.showModal();updPop()}
+function toggleCheese(){let on=document.getElementById('cheeseOn').checked;document.getElementById('cheeseCtl').style.display=on?'flex':'none';cheeseQty=on?Math.max(1,cheeseQty):0;updPop()}
+function chgCheese(n){cheeseQty=Math.max(0,cheeseQty+n);if(!cheeseQty)document.getElementById('cheeseOn').checked=false;updPop()}
+function chgQty(n){itemQty=Math.max(1,itemQty+n);updPop()}
+function updPop(){let cq=document.getElementById('cheeseQtyEl');if(cq)cq.textContent=cheeseQty;document.getElementById('itemQtyEl').textContent=itemQty;document.getElementById('popTotal').textContent='Rs. '+(curItem.price*itemQty+cheesePrice()*cheeseQty*itemQty)}
+function addItem(){let x=curItem,ins=document.getElementById('specialIns').value.trim(),cp=cheeseAllowed(x)?cheesePrice():0,cq=cheeseAllowed(x)?cheeseQty:0,unit=x.price+cp*cq,opts=[];
+if(cq)opts.push('Cheese x '+cq);if(ins)opts.push('Instructions: '+ins);
+cart.push({name:x.name,cat:x.cat,basePrice:x.price,cheeseQty:cq,cheesePrice:cp,cheeseCharges:cp*cq*itemQty,specialInstructions:ins,price:unit,qty:itemQty,total:unit*itemQty,opts:opts.join(', ')});save();itemDlg.close()}
+function save(){localStorage.setItem('chittoCart',JSON.stringify(cart));document.getElementById('cartBtn').textContent='Cart • Rs. '+cart.reduce((s,x)=>s+(+x.price||0)*(+x.qty||0),0)}
+function openCart(){let sub=cart.reduce((s,x)=>s+(+x.price||0)*(+x.qty||0),0),need=Math.max(0,CONFIG.minOrder-sub),d=document.getElementById('cartDlg');
+d.innerHTML=`<h3>Your Cart</h3>${cart.length?cart.map((x,i)=>`<div class="row"><span><b>${x.name}</b><br><small>${x.opts}</small><br>Rs. ${x.price*x.qty}</span><span class="qty"><button onclick="chg(${i},-1)">-</button> ${x.qty} <button onclick="chg(${i},1)">+</button> <button onclick="chg(${i},-999)">×</button></span></div>`).join(''):'<p>Cart empty hai.</p>'}
+<p>Subtotal: Rs. ${sub}<br>Delivery: Rs. ${CONFIG.deliveryCharge}<br><b>Grand Total: Rs. ${sub+CONFIG.deliveryCharge}</b></p>
+${need?`<p style="color:#ffb347">Minimum order ke liye Rs. ${need} aur add karo.</p>`:''}
+<h3>Checkout — Cash on Delivery</h3><input id="cname" placeholder="Name"><input id="cphone" placeholder="Phone"><select id="carea"><option value="">Select delivery area</option>${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><textarea id="caddr" placeholder="Complete address"></textarea>
+<p>Estimated delivery: 45–60 minutes</p><button class="btn" onclick="placeOrder(this)">Place Order</button> <button class="btn" onclick="cartDlg.close()">Close</button><p id="orderOut"></p>`;if(!d.open)d.showModal()}
+function chg(i,n){cart[i].qty+=n;if(cart[i].qty<1)cart.splice(i,1);save();openCart()}
+function isOpen(){let h=new Date().getHours();return h>=CONFIG.openHour||h<CONFIG.closeHour}
+function placeOrder(btn){if(!cart.length)return;let sub=cart.reduce((s,x)=>s+(+x.price||0)*(+x.qty||0),0);if(outside)return alert('Location Islamabad se bahar hai, ordering block hai.');if(!isOpen())return alert('Shop closed hai. Open 1 PM – 1 AM.');if(sub<CONFIG.minOrder)return alert('Minimum order Rs. 500 food hai.');if(!cname.value||!cphone.value||!carea.value||!caddr.value)return alert('Name, phone, area aur complete address lazmi hai.');
+let id='CH-'+Date.now().toString(36).toUpperCase(),order={id,name:cname.value,phone:cphone.value,area:carea.value,address:caddr.value,items:cart,subtotal:sub,delivery:CONFIG.deliveryCharge,total:sub+CONFIG.deliveryCharge,status:'Received',time:new Date().toISOString()};
+let orders=JSON.parse(localStorage.getItem('chittoOrders')||'[]');orders.push(order);localStorage.setItem('chittoOrders',JSON.stringify(orders));
+let msg=`Chitto Shawarma Order ${id}%0AName: ${order.name}%0APhone: ${order.phone}%0AArea: ${order.area}%0AAddress: ${order.address}%0AItems: ${cart.map(x=>x.qty+' x '+x.name+' ('+x.opts+')').join(', ')}%0ATotal: Rs. ${order.total} (Cash on Delivery)`;
+document.getElementById('orderOut').innerHTML=`<b>Order confirm!</b><br>Order ID: ${id}<br>Estimated delivery: 45–60 minutes<br><a style="color:#e8c15a" target="_blank" href="https://wa.me/${CONFIG.whatsapp}?text=${msg}">WhatsApp par order bhejo</a>`;cart=[];save();if(btn){btn.disabled=true;btn.textContent='Order Placed ✓'}}
+function track(){let o=JSON.parse(localStorage.getItem('chittoOrders')||'[]').find(x=>x.id==trackId.value.trim()&&x.phone==trackPhone.value.trim());trackOut.textContent=o?('Status: '+o.status+' • Total Rs. '+o.total):'Order nahi mila. ID aur phone check karo.'}
+function checkLocation(){if(!navigator.geolocation)return locMsg.textContent='Location available nahi, area select karo.';navigator.geolocation.getCurrentPosition(p=>{let{latitude:la,longitude:lo}=p.coords;outside=!(la>33.55&&la<33.78&&lo>72.92&&lo<73.28);locMsg.textContent=outside?'Location Islamabad se bahar hai — ordering block hai.':'Location Islamabad mein hai.'},()=>{locMsg.textContent='Permission deny — area select kar ke address likho.'})}
+function renderReviews(){let r=JSON.parse(localStorage.getItem('chittoReviews')||'[]');reviews.innerHTML=r.length?r.map(x=>`<p>${'★'.repeat(x.stars)} <b>${x.name}</b><br>${x.text}</p>`).join(''):'<p class="muted">Abhi reviews nahi.</p>'}
+function addReview(){let r=JSON.parse(localStorage.getItem('chittoReviews')||'[]');r.unshift({name:revName.value||'Customer',stars:+revStars.value,text:revText.value});localStorage.setItem('chittoReviews',JSON.stringify(r));renderReviews()}
+document.getElementById('openStatus').textContent=isOpen()?'🟢 Shop Open hai':'🔴 Shop Closed hai — Open 1:00 PM – 1:00 AM';
+render();save();renderReviews();
+// existing scroll animation
+const vid=document.getElementById('vid'),title=document.getElementById('title'),kicker=document.getElementById('kicker'),textEl=document.getElementById('text'),logoEl=document.getElementById('logo'),smokeEl=document.getElementById('smoke');
+const scenes=[[0,'FIRE & FLESH','BORN IN FIRE.<br>MADE TO BE REMEMBERED.'],[.25,'02.','THE CARVING<br>- AN ART FORM'],[.5,'03.','THE BUILD — FRESH<br>& UNCOMPROMISING'],[.75,'04.','THE REVEAL —<br>EXPERIENCE THE FLAVOUR']];
+function setSrc(){let s=innerHeight>innerWidth?'animation-mobile.mp4':'animation.mp4';if(!vid.src.endsWith(s)){vid.src=s;vid.load()}}
+vid.addEventListener('loadedmetadata',()=>{vid.pause()});
+addEventListener('pageshow',()=>{setSrc();vid.load()});addEventListener('resize',setSrc);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vid.load()});setSrc();
+let cur=0;function loop(){let target=Math.min(1,scrollY/(innerHeight*4));cur+=(target-cur)*0.08;if(vid.duration&&Math.abs(vid.currentTime-cur*vid.duration)>.03)vid.currentTime=cur*vid.duration;let s=scenes[0];scenes.forEach(x=>{if(cur>=x[0])s=x});kicker.textContent=s[1];title.innerHTML=s[2];let hide=scrollY>innerHeight*3.7;textEl.style.opacity=hide?0:1;logoEl.style.opacity=hide?0:1;smokeEl.style.opacity=hide?0:1;requestAnimationFrame(loop)}loop();
+</script></body></html>
