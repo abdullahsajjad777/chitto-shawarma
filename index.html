@@ -16,6 +16,10 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border-radius:10
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #3a2c1c;padding:10px 0}.qty button{width:34px;height:34px;border-radius:50%;border:0;background:#c9a227;font-weight:900}
 .notice{background:#241a10;border:1px solid #c9a227;border-radius:14px;padding:14px;margin:14px 0}
 @media(max-width:640px){.logo-top{width:60px;height:60px}h1{font-size:28px}#text{left:5vw;bottom:8vh}.grid{grid-template-columns:1fr 1fr;gap:10px}.card img{height:120px}.card div{padding:10px}}
+</style><style>/*FULL RESPONSIVE*/img{max-width:100%}*{box-sizing:border-box}body{overflow-x:hidden}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}dialog{width:96vw}}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card h3{font-size:16px}.card p{font-size:13px}.price{font-size:17px}.btn{padding:10px 12px;font-size:14px}#cartBtn{right:12px;left:12px;bottom:14px;text-align:center}h2{font-size:30px!important}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.card img{height:180px}}
 </style></head><body>
 <div id="stage"><video id="vid" muted playsinline preload="auto"></video></div><div class="smoke" id="smoke"></div>
 <div id="text"><p class="small" id="kicker">FIRE &amp; FLESH</p><h1 id="title">BORN IN FIRE.<br>MADE TO BE REMEMBERED.</h1><p>Scroll down for menu ↓</p></div>
@@ -64,12 +68,13 @@ const MENU=[
 ['Extras','Extra Chicken',330,'regular-shawarma.jpg','Extra chicken portion.'],
 ['Extras','White Sauce Dip',50,'white-sauce-dip.jpg','White special sauce dip.'],
 ['Extras','Spicy Sauce Dip',50,'spicy-dip.jpg','Spicy sauce dip.']].map((x,i)=>({id:i,cat:x[0],name:x[1],price:x[2],img:'menu/'+x[3],desc:x[4]}));
+try{let ov=JSON.parse(localStorage.getItem('chittoMenuAdmin')||'null');if(ov&&ov.length){MENU.length=0;ov.forEach((x,i)=>MENU.push({...x,id:i}))}let cf=JSON.parse(localStorage.getItem('chittoConfigAdmin')||'null');if(cf)Object.assign(CONFIG,cf)}catch(e){}
 let cart=JSON.parse(localStorage.getItem('chittoCart')||'[]'),outside=false,cat='All';
 const cats=['All',...new Set(MENU.map(x=>x.cat))];
 catsEl=document.getElementById('cats');catsEl.innerHTML=cats.map(c=>`<button class="${c=='All'?'':'off'}" onclick="setCat('${c}',this)">${c}</button>`).join('');
 function setCat(c,b){cat=c;[...catsEl.children].forEach(x=>x.classList.add('off'));b.classList.remove('off');render()}
 function render(){let groups=[['Shawarma','Shawarma'],['Roll Paratha & Twister','Rolls'],['Platters & Fries','Platters'],['Lemon Soda','Soda'],['Soup','Soup'],['Extras','Dips & Extras'],['Beverage','Drinks']];
-document.getElementById('grid').innerHTML=groups.filter(g=>cat=='All'||cat==g[0]).map(g=>{let items=MENU.filter(x=>x.cat==g[0]);return items.length?`<div style="grid-column:1/-1;margin:26px 0 4px"><h3 style="font-size:32px;margin:0;color:#fff7e8">${g[1]} <span class="gold">—</span></h3><div style="height:3px;width:90px;background:linear-gradient(90deg,#c9a227,transparent);border-radius:99px;margin-top:8px"></div></div>`+items.map(x=>`<article class="card"><img loading="lazy" src="${x.img}"><div><h3>${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p><button class="btn" onclick="customize(${x.id})">Add to Cart</button></div></article>`).join(''):''}).join('')}
+document.getElementById('grid').innerHTML=groups.filter(g=>cat=='All'||cat==g[0]).map(g=>{let items=MENU.filter(x=>x.cat==g[0]);return items.length?`<div style="grid-column:1/-1;margin:26px 0 4px"><h3 style="font-size:32px;margin:0;color:#fff7e8">${g[1]} <span class="gold">—</span></h3><div style="height:3px;width:90px;background:linear-gradient(90deg,#c9a227,transparent);border-radius:99px;margin-top:8px"></div></div>`+items.map(x=>`<article class="card"><img loading="lazy" src="${x.img}"><div><h3>${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p>${x.out?'<button class="btn" disabled style="opacity:.5">Out of Stock</button>':`<button class="btn" onclick="customize(${x.id})">Add to Cart</button>`}</div></article>`).join(''):''}).join('')}
 let curItem=null,cheeseQty=0,itemQty=1;
 function cheesePrice(){return +localStorage.getItem('chittoCheesePrice')||50}
 function cheeseAllowed(x){return ['Shawarma','Platters & Fries','Roll Paratha & Twister'].includes(x.cat)}
@@ -99,7 +104,7 @@ function placeOrder(btn){if(!cart.length)return;let sub=cart.reduce((s,x)=>s+(+x
 let id='CH-'+Date.now().toString(36).toUpperCase(),order={id,name:cname.value,phone:cphone.value,area:carea.value,address:caddr.value,items:cart,subtotal:sub,delivery:CONFIG.deliveryCharge,total:sub+CONFIG.deliveryCharge,status:'Received',time:new Date().toISOString()};
 let orders=JSON.parse(localStorage.getItem('chittoOrders')||'[]');orders.push(order);localStorage.setItem('chittoOrders',JSON.stringify(orders));
 let msg=`Chitto Shawarma Order ${id}%0AName: ${order.name}%0APhone: ${order.phone}%0AArea: ${order.area}%0AAddress: ${order.address}%0AItems: ${cart.map(x=>x.qty+' x '+x.name+' ('+x.opts+')').join(', ')}%0ATotal: Rs. ${order.total} (Cash on Delivery)`;
-document.getElementById('orderOut').innerHTML=`<b>Order confirm!</b><br>Order ID: ${id}<br>Estimated delivery: 45–60 minutes<br><a style="color:#e8c15a" target="_blank" href="https://wa.me/${CONFIG.whatsapp}?text=${msg}">WhatsApp par order bhejo</a>`;cart=[];save();if(btn){btn.disabled=true;btn.textContent='Order Placed ✓'}}
+document.getElementById('orderOut').innerHTML=`<b>Order confirm!</b><br>Order ID: ${id}<br>Estimated delivery: 45–60 minutes<br><a style="color:#e8c15a" target="_blank" href="https://wa.me/${CONFIG.whatsapp}?text=${msg}">WhatsApp par order bhejo</a>`;localStorage.setItem('chittoActiveOrder',JSON.stringify(order));renderActive();cart=[];save();if(btn){btn.disabled=true;btn.textContent='Order Placed ✓'}}
 function track(){let o=JSON.parse(localStorage.getItem('chittoOrders')||'[]').find(x=>x.id==trackId.value.trim()&&x.phone==trackPhone.value.trim());trackOut.textContent=o?('Status: '+o.status+' • Total Rs. '+o.total):'Order nahi mila. ID aur phone check karo.'}
 function checkLocation(){if(!navigator.geolocation)return locMsg.textContent='Location available nahi, area select karo.';navigator.geolocation.getCurrentPosition(p=>{let{latitude:la,longitude:lo}=p.coords;outside=!(la>33.55&&la<33.78&&lo>72.92&&lo<73.28);locMsg.textContent=outside?'Location Islamabad se bahar hai — ordering block hai.':'Location Islamabad mein hai.'},()=>{locMsg.textContent='Permission deny — area select kar ke address likho.'})}
 function renderReviews(){let r=JSON.parse(localStorage.getItem('chittoReviews')||'[]');reviews.innerHTML=r.length?r.map(x=>`<p>${'★'.repeat(x.stars)} <b>${x.name}</b><br>${x.text}</p>`).join(''):'<p class="muted">Abhi reviews nahi.</p>'}
@@ -114,3 +119,10 @@ vid.addEventListener('loadedmetadata',()=>{vid.pause()});
 addEventListener('pageshow',()=>{setSrc();vid.load()});addEventListener('resize',setSrc);document.addEventListener('visibilitychange',()=>{if(!document.hidden)vid.load()});setSrc();
 let cur=0;function loop(){let target=Math.min(1,scrollY/(innerHeight*4));cur+=(target-cur)*0.08;if(vid.duration&&Math.abs(vid.currentTime-cur*vid.duration)>.03)vid.currentTime=cur*vid.duration;let s=scenes[0];scenes.forEach(x=>{if(cur>=x[0])s=x});kicker.textContent=s[1];title.innerHTML=s[2];let hide=scrollY>innerHeight*3.7;textEl.style.opacity=hide?0:1;logoEl.style.opacity=hide?0:1;smokeEl.style.opacity=hide?0:1;requestAnimationFrame(loop)}loop();
 </script></body></html>
+<script>
+function renderActive(){let el=document.getElementById('activeOrder');if(!el)return;let o=null;try{o=JSON.parse(localStorage.getItem('chittoActiveOrder')||'null')}catch(e){}
+if(o){let all=JSON.parse(localStorage.getItem('chittoOrders')||'[]'),cur=all.find(x=>x.id==o.id);if(cur)o=cur}
+if(!o||['Delivered','Rejected','Cancelled'].includes(o.status)){el.innerHTML='';if(o)localStorage.removeItem('chittoActiveOrder');return}
+el.innerHTML=`<div style="background:#1a130d;border:2px solid #c9a227;border-radius:18px;padding:18px;margin:18px 0"><h3 style="margin:0;color:#e8c15a">Tumhara Order — ${o.id}</h3><p>Status: <b>${o.status}</b></p><p style="color:#7ee787">✅ Aapka order receive ho gaya hai. Shukriya!</p>${o.items.map(i=>`<div style="display:flex;justify-content:space-between"><span>${i.qty} x ${i.name}${i.opts?' <small>('+i.opts+')</small>':''}</span><span>Rs. ${i.price*i.qty}</span></div>`).join('')}<hr style="border-color:#4a3820"><div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>Rs. ${o.subtotal}</span></div><div style="display:flex;justify-content:space-between"><span>Delivery</span><span>Rs. ${o.delivery}</span></div><div style="display:flex;justify-content:space-between;font-size:20px"><b>Total Amount</b><b class="gold">Rs. ${o.total}</b></div><p class="muted">Cash on Delivery • ${o.area} — ${o.address}</p></div>`}
+renderActive();setInterval(renderActive,5000);
+</script>
