@@ -1,0 +1,70 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chitto Admin</title><style>body{margin:0;background:#0d0906;color:#fff7e8;font-family:Arial;padding:18px}input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px}button{background:#c9a227;border:0;border-radius:999px;padding:11px 16px;font-weight:800;margin:4px}.card{background:#1a130d;border:1px solid #c9a227;border-radius:16px;padding:16px;margin:12px 0}@media(max-width:640px){body{padding:12px}h1{font-size:26px}button{width:100%;margin:6px 0}.card{padding:12px}}</style></head><body>
+<h1>Chitto <span style="color:#e8c15a">Admin</span></h1><div id="login"><p id="loginMsg"></p><input type="password" id="pass" placeholder="Admin password"><button onclick="doLogin()">Login</button></div>
+<div id="app" style="display:none"><button onclick="soundOn=!soundOn;this.textContent='Sound: '+(soundOn?'ON':'OFF')">Sound: ON</button><button onclick="render()">Refresh Orders</button><div class="card"><b>Cheese Price (per slice)</b><input type="number" id="cheesePriceInput" min="0"><button onclick="saveCheesePrice()">Save Cheese Price</button></div><div id="stats"></div><div id="orders"></div>
+<div class="card" id="menuMgr"><h2>Menu Manager</h2><p>Item add/remove, price, pic, Out of Stock — sab yahan se change hoga.</p>
+<div class="card"><b>Website Settings</b><label>Delivery Charge<input type="number" id="cfgDelivery"></label><label>Minimum Order<input type="number" id="cfgMin"></label><label>WhatsApp Number<input id="cfgWa"></label><button onclick="saveCfg()">Save Settings</button></div>
+<button onclick="addItemAdmin()">+ New Item Add Karo</button><div id="menuList"></div></div>
+<script>
+const DEFAULT_MENU=[
+['Shawarma','Regular Shawarma',250,'regular-shawarma.jpg','Chicken, salad, white sauce in shawarma bread. Sweet corn / jalapeno / olives included.'],
+['Shawarma','Jumbo Shawarma',300,'jumbo-shawarma.jpg','Bigger chicken shawarma with salad and sauce.'],
+['Shawarma','Zinger Shawarma',350,'zinger-shawarma.jpg','Crispy zinger chicken, salad and sauce.'],
+['Shawarma','Arabic Shawarma',400,'arabic-shawarma.jpg','Arabic style chicken shawarma.'],
+['Roll Paratha & Twister','Roll Paratha',350,'roll-paratha.jpg','Chicken roll paratha.'],
+['Roll Paratha & Twister','Twister Roll',400,'twister-roll.jpg','Crispy chicken twister roll.'],
+['Roll Paratha & Twister','Zinger Paratha',400,'zinger-paratha.jpg','Zinger chicken in paratha.'],
+['Platters & Fries','Platter Shawarma (3 Bread)',800,'platter-shawarma.jpg','Shawarma platter with 3 breads.'],
+['Platters & Fries','Special Chitto Platter',850,'special-chitto-platter.jpg','3 bread, jalapeno and olives.'],
+['Platters & Fries','Taco Platter',900,'taco-platter.jpg','2 parathas, sauce, jalapeno and sauces.'],
+['Platters & Fries','Regular Fries',150,'zinger-paratha.jpg','Crispy regular fries.'],
+['Soup','Plain Soup',200,'plain-soup.jpg','Hot plain soup.'],
+['Soup','Egg Soup',250,'egg-soup.jpg','Egg soup with sliced egg on top.'],
+['Soup','Chicken Corn Soup',280,'chicken-corn-soup.jpg','Chicken, corn and egg soup.'],
+['Lemon Soda','Lemon Soda',120,'lemon-soda.jpg','Fresh lemon soda.'],
+['Lemon Soda','Blueberry Soda',199,'blueberry-soda.jpg','Blueberry soda.'],
+['Lemon Soda','Peach Soda',199,'mango-soda.jpg','Peach soda.'],
+['Lemon Soda','Mint Soda',180,'mint-soda.jpg','Mint soda.'],
+['Lemon Soda','Pineapple Soda',180,'pineapple-soda.jpg','Pineapple soda.'],
+['Lemon Soda','Mango Soda',180,'mango-soda.jpg','Mango soda.'],
+['Lemon Soda','Strawberry Soda',180,'strawberry-soda.jpg','Strawberry soda.'],
+['Beverage','Drink 350ml',100,'drink-350ml.jpg','Cold drink 350ml.'],
+['Beverage','Drink 500ml',150,'drink-500ml.jpg','Cold drink 500ml.'],
+['Beverage','Drink 1 Litre',200,'drink-1litre.jpg','Cold drink 1 litre.'],
+['Beverage','Drink 1.5 Litre',250,'drink-1.5litre.jpg','Cold drink 1.5 litre.'],
+['Extras','Extra Chicken',330,'regular-shawarma.jpg','Extra chicken portion.'],
+['Extras','White Sauce Dip',50,'white-sauce-dip.jpg','White special sauce dip.'],
+['Extras','Spicy Sauce Dip',50,'spicy-dip.jpg','Spicy sauce dip.']].map((x,i)=>({id:i,cat:x[0],name:x[1],price:x[2],img:'menu/'+x[3],desc:x[4],out:false}));
+function getMenu(){try{return JSON.parse(localStorage.getItem('chittoMenuAdmin'))||structuredClone(DEFAULT_MENU)}catch(e){return structuredClone(DEFAULT_MENU)}}
+function setMenu(m){localStorage.setItem('chittoMenuAdmin',JSON.stringify(m));renderMenuMgr()}
+function renderMenuMgr(){let m=getMenu();document.getElementById('menuList').innerHTML=m.map((x,i)=>`<div class="card"><img src="${x.img}" style="width:100%;height:140px;object-fit:cover;border-radius:12px">
+<label>Name<input value="${x.name}" onchange="updItem(${i},'name',this.value)"></label>
+<label>Category<select onchange="updItem(${i},'cat',this.value)">${['Shawarma','Roll Paratha & Twister','Platters & Fries','Lemon Soda','Soup','Extras','Beverage'].map(c=>`<option ${c==x.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+<label>Price<input type="number" value="${x.price}" onchange="updItem(${i},'price',+this.value)"></label>
+<label>Description<input value="${x.desc||''}" onchange="updItem(${i},'desc',this.value)"></label>
+<label>New Pic<input type="file" accept="image/*" onchange="picItem(${i},this)"></label>
+<label style="display:flex;justify-content:space-between">Out of Stock <input type="checkbox" style="width:22px" ${x.out?'checked':''} onchange="updItem(${i},'out',this.checked)"></label>
+<button onclick="removeItemAdmin(${i})" style="background:#b3261e;color:#fff">Remove Item</button></div>`).join('');
+let cf=JSON.parse(localStorage.getItem('chittoConfigAdmin')||'{}');cfgDelivery.value=cf.deliveryCharge??150;cfgMin.value=cf.minOrder??500;cfgWa.value=cf.whatsapp||'923085084168'}
+function updItem(i,k,v){let m=getMenu();m[i][k]=v;setMenu(m)}
+function removeItemAdmin(i){if(!confirm('Item remove kar dun?'))return;let m=getMenu();m.splice(i,1);setMenu(m)}
+function addItemAdmin(){let m=getMenu();m.push({cat:'Shawarma',name:'New Item',price:100,img:'menu/regular-shawarma.jpg',desc:'',out:false});setMenu(m)}
+function picItem(i,input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>updItem(i,'img',r.result);r.readAsDataURL(f)}
+function saveCfg(){localStorage.setItem('chittoConfigAdmin',JSON.stringify({deliveryCharge:+cfgDelivery.value,minOrder:+cfgMin.value,whatsapp:cfgWa.value}));alert('Settings save ho gayi')}
+</script></div>
+<script>
+let soundOn=true,lastCount=0;
+async function hash(s){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+loginMsg.textContent=localStorage.getItem('chittoAdminHash')?'Password likho':'Pehli dafa apna admin password set karo';
+async function doLogin(){let h=await hash(pass.value),saved=localStorage.getItem('chittoAdminHash');if(!saved){localStorage.setItem('chittoAdminHash',h);saved=h}if(h==saved){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';render();renderMenuMgr();setInterval(render,5000)}else alert('Password ghalat hai')}
+function orders(){return JSON.parse(localStorage.getItem('chittoOrders')||'[]')}
+function save(o){localStorage.setItem('chittoOrders',JSON.stringify(o))}
+function beep(){if(!soundOn)return;let a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(a.destination);o.start();setTimeout(()=>o.stop(),700)}
+function saveCheesePrice(){localStorage.setItem('chittoCheesePrice',document.getElementById('cheesePriceInput').value||50);alert('Cheese price save ho gaya')}
+function render(){document.getElementById('cheesePriceInput').value=localStorage.getItem('chittoCheesePrice')||50;let o=orders();if(o.length>lastCount&&lastCount)beep();lastCount=o.length;
+let done=o.filter(x=>x.status=='Delivered');stats.innerHTML=`<div class="card">Total orders: ${o.length} • Pending: ${o.filter(x=>!['Delivered','Rejected','Cancelled'].includes(x.status)).length} • Completed: ${done.length} • Sales: Rs. ${done.reduce((s,x)=>s+x.total,0)}</div>`;
+ordersEl=document.getElementById('orders');ordersEl.innerHTML=o.length?o.slice().reverse().map(x=>`<div class="card"><b>${x.id}</b> — ${x.status}<br>${x.name} • ${x.phone}<br>${x.area} — ${x.address}<br>${x.items.map(i=>i.qty+' x '+i.name).join(', ')}<br><b>Rs. ${x.total}</b> Cash<br>
+<select id="st-${x.id}">${['Received','Accepted','Preparing','Picked Up','Delivered','Rejected','Cancelled'].map(s=>`<option ${s==x.status?'selected':''}>${s}</option>`).join('')}</select>
+<input id="rs-${x.id}" placeholder="Reject/Cancel reason"><input id="rd-${x.id}" placeholder="Rider name" value="${x.rider||''}">
+<button onclick="update('${x.id}')">Update</button></div>`).join(''):'<p>Abhi orders nahi. Note: abhi orders usi phone/browser se aayenge jahan order place hua, real database Stage 2 mein lagega.</p>'}
+function update(id){let o=orders(),x=o.find(y=>y.id==id);x.status=document.getElementById('st-'+id).value;x.reason=document.getElementById('rs-'+id).value;x.rider=document.getElementById('rd-'+id).value;if(['Rejected','Cancelled'].includes(x.status)&&!x.reason)return alert('Reason lazmi hai');save(o);render()}
+</script></body></html>
