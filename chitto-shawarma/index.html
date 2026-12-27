@@ -44,7 +44,7 @@ body{background:#120D09;color:#F7EFE0;font-family:'DM Sans',sans-serif}h1,h2,h3{
 <div class="cats" id="cats"></div><div class="grid" id="grid"></div>
 
 
-<p class="muted">Delivery: 0308-5084168 • Easypaisa / JazzCash available at shop • Online payment: Cash on Delivery only</p>
+<p class="muted">Delivery: 0308-5084168. Easypaisa / JazzCash available at shop. Online payment: Cash on Delivery only.</p>
 </div></main>
 <button id="cartBtn" onclick="openCart()">Cart • Rs. 0</button>
 <dialog id="itemDlg"></dialog><dialog id="cartDlg"></dialog>
@@ -85,7 +85,7 @@ let cart=JSON.parse(localStorage.getItem('chittoCart')||'[]'),outside=false,cat=
 const cats=['All',...new Set(MENU.map(x=>x.cat))];
 catsEl=document.getElementById('cats');catsEl.innerHTML=cats.map(c=>`<button class="${c=='All'?'':'off'}" onclick="setCat('${c}',this)" >${c=='Beverage'?'Drinks':c}</button>`).join('');
 function setCat(c,b){cat=c;[...catsEl.children].forEach(x=>x.classList.add('off'));b.classList.remove('off');render()}
-function render(){let groups=[['Shawarma','Shawarma'],['Roll Paratha & Twister','Rolls'],['Platters & Fries','Platters'],['Lemon Soda','Soda'],['Soup','Soup'],['Extras','Dips & Extras'],['Beverage','Drinks']];
+function render(){let groups=[['Shawarma','Shawarma'],['Roll Paratha & Twister','Rolls'],['Platters & Fries','Platters'],['Soup','Soup'],['Lemon Soda','Soda'],['Beverage','Drinks'],['Extras','Dips & Extras']];
 document.getElementById('grid').innerHTML=groups.filter(g=>cat=='All'||cat==g[0]).map(g=>{let items=MENU.filter(x=>x.cat==g[0]);return items.length?`<div style="grid-column:1/-1;margin:26px 0 4px"><h3 style="font-size:32px;margin:0;color:#fff7e8">${g[1]} <span class="gold">—</span></h3><div style="height:3px;width:90px;background:linear-gradient(90deg,#c9a227,transparent);border-radius:99px;margin-top:8px"></div></div>`+items.map(x=>`<article class="card"><img src="${x.img}"><div><h3>${x.name}</h3><p class="muted">${x.desc}</p><p class="price">Rs. ${x.price}</p>${x.out?'<button class="btn" disabled style="opacity:.5">Out of Stock</button>':(cart.filter(c=>c.name==x.name).reduce((s,c)=>s+c.qty,0)>0?`<span class="qty"><button onclick="chgCardQty(${x.id},-1)">−</button> <b>${cart.filter(c=>c.name==x.name).reduce((s,c)=>s+c.qty,0)}</b> <button onclick="chgCardQty(${x.id},1)">+</button></span>`:`<button class="btn" onclick="customize(${x.id})">+ Add</button>`)}</div></article>`).join(''):''}).join('')}
 let curItem=null,cheeseQty=0,itemQty=1;
 function cheesePrice(){return +localStorage.getItem('chittoCheesePrice')||50}
