@@ -16,7 +16,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border-radius:10
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #3a2c1c;padding:10px 0}.qty button{width:34px;height:34px;border-radius:50%;border:0;background:#c9a227;font-weight:900}
 .notice{background:#241a10;border:1px solid #c9a227;border-radius:14px;padding:14px;margin:14px 0}
 @media(max-width:640px){.logo-top{width:60px;height:60px}h1{font-size:28px}#text{left:5vw;bottom:8vh}.grid{grid-template-columns:1fr 1fr;gap:10px}.card img{height:120px}.card div{padding:10px}}
-.card img{object-fit:contain!important;background:#fff}/*FULL PIC*/</style><style>/*FULL RESPONSIVE*/img{max-width:100%}*{box-sizing:border-box}body{overflow-x:hidden}
+.card img{object-fit:contain!important;background:#fff}/*FULL PIC*/.card img{height:auto!important;aspect-ratio:4/3;object-fit:contain!important;background:#fff}/*PURI PIC*/</style><style>/*FULL RESPONSIVE*/img{max-width:100%}*{box-sizing:border-box}body{overflow-x:hidden}
 @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}dialog{width:96vw}}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card h3{font-size:16px}.card p{font-size:13px}.price{font-size:17px}.btn{padding:10px 12px;font-size:14px}#cartBtn{right:12px;left:12px;bottom:14px;text-align:center}h2{font-size:30px!important}}
 @media(max-width:380px){.grid{grid-template-columns:1fr}.card img{height:180px}}
@@ -50,7 +50,7 @@ const MENU=[
 ['Platters & Fries','Platter Shawarma (3 Bread)',800,'platter-shawarma.jpg','Shawarma platter with 3 breads.'],
 ['Platters & Fries','Special Chitto Platter',850,'special-chitto-platter.jpg','3 bread, jalapeno and olives.'],
 ['Platters & Fries','Taco Platter',900,'taco-platter.jpg','2 parathas, sauce, jalapeno and sauces.'],
-['Platters & Fries','Regular Fries',150,'zinger-paratha.jpg','Crispy regular fries.'],
+['Platters & Fries','Regular Fries',150,'regular-fries.jpg','Crispy regular fries.'],
 ['Soup','Plain Soup',200,'plain-soup.jpg','Hot plain soup.'],
 ['Soup','Egg Soup',250,'egg-soup.jpg','Egg soup with sliced egg on top.'],
 ['Soup','Chicken Corn Soup',280,'chicken-corn-soup.jpg','Chicken, corn and egg soup.'],
@@ -65,7 +65,7 @@ const MENU=[
 ['Beverage','Drink 500ml',150,'drink-500ml.jpg','Cold drink 500ml.'],
 ['Beverage','Drink 1 Litre',200,'drink-1litre.jpg','Cold drink 1 litre.'],
 ['Beverage','Drink 1.5 Litre',250,'drink-1.5litre.jpg','Cold drink 1.5 litre.'],
-['Extras','Extra Chicken',330,'regular-shawarma.jpg','For platter, if you need extra chicken.'],
+['Extras','Extra Chicken',330,'extra-chicken.webp','For platter, if you need extra chicken.'],
 ['Extras','White Sauce Dip',50,'white-sauce-dip.jpg','White special sauce dip.'],
 ['Extras','Spicy Sauce Dip',50,'spicy-dip.jpg','Spicy sauce dip.']].map((x,i)=>({id:i,cat:x[0],name:x[1],price:x[2],img:'menu/'+x[3],desc:x[4]}));
 try{let ov=JSON.parse(localStorage.getItem('chittoMenuAdmin')||'null');if(ov&&ov.length){MENU.length=0;ov.forEach((x,i)=>MENU.push({...x,id:i}))}let cf=JSON.parse(localStorage.getItem('chittoConfigAdmin')||'null');if(cf)Object.assign(CONFIG,cf)}catch(e){}
