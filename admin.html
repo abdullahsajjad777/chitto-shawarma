@@ -26,13 +26,17 @@ input,select,textarea{background:#120D09;border:1px solid #6B5638;color:#F7EFE0;
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#F0C24B;color:#1B1207;padding:12px 20px;border-radius:10px;font-weight:700;z-index:99}
 @media(max-width:1120px){#orders{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}#stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 @media(max-width:700px){.menuRow{flex-wrap:wrap;height:auto}body{overflow-x:hidden}}
+</style><style>
+#orders{display:flex;gap:12px;overflow-x:auto}.boardCol{min-width:200px;flex:1}.boardCol h3{border-top:3px solid #F0C24B;padding-top:10px;font-size:16px;display:flex;justify-content:space-between}
+#editPanel{background:#241A10;border-left:1px solid #6B5638;width:min(420px,100vw)}
+@media(max-width:900px){#editPanel{width:100vw}}
 </style></head><body>
 <h1>Chitto <span style="color:#e8c15a">Admin</span></h1><div id="login"><p id="loginMsg"></p><input type="password" id="pass" placeholder="Admin password"><button onclick="doLogin()">Login</button></div>
 <div id="app" style="display:none"><div><button class="tabBtn" onclick="showTab('ordersTab',this)">Orders <span id="pendCount"></span></button><button class="tabBtn off" onclick="showTab('menuMgr',this)">Menu</button><button class="tabBtn off" onclick="showTab('settingsTab',this)">Settings</button></div><script>function showTab(id,b){document.getElementById(id).scrollIntoView({behavior:'smooth'});document.querySelectorAll('.tabBtn').forEach(x=>x.classList.add('off'));b.classList.remove('off')}</script>
 <script>function goSec(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}</script><div id="ordersTab"><button onclick="location.reload()">Logout</button><button onclick="soundOn=!soundOn;this.textContent='Sound: '+(soundOn?'ON':'OFF')">Sound: ON</button><button onclick="render()">Refresh orders</button><button onclick="backup3()">3 din ka backup download</button><select id="rangeSel" onchange="render()"><option value="3">Last 3 Din Ke Orders</option><option value="all">Saaray Orders</option></select><div class="card" id="cheeseCard"><b>Cheese Price (per slice)</b><input type="number" id="cheesePriceInput" min="0"><button onclick="saveCheesePrice()">Save Cheese Price</button></div><div id="stats"></div><div id="orders"></div>
 </div><div class="card" id="menuMgr"><h2>Menu manager</h2><p>Item add/remove, price, pic, Out of Stock — sab yahan se change hoga.</p>
 <div class="card"><b>Website Settings</b><label>Delivery Charge<input type="number" id="cfgDelivery"></label><label>Minimum Order<input type="number" id="cfgMin"></label><label>WhatsApp Number<input id="cfgWa"></label><button onclick="saveCfg()">Save Settings</button></div>
-<button onclick="addItemAdmin()">+ New item add karo</button><div id="menuList"></div></div>
+<button onclick="location.href='admin/new-item.html'">+ New item add karo</button><div id="menuList"></div></div>
 <script>
 const DEFAULT_MENU=[
 ['Shawarma','Regular Shawarma',250,'regular-shawarma.jpg','Chicken, salad, white sauce in shawarma bread. Sweet corn / jalapeno / olives included.'],
@@ -89,9 +93,15 @@ function saveCheesePrice(){localStorage.setItem('chittoCheesePrice',document.get
 function backup3(){let cut=Date.now()-3*864e5,o=orders().filter(x=>new Date(x.time).getTime()>=cut);let b=new Blob([JSON.stringify(o,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='chitto-orders-3din-backup.json';l.click()}
 function render(){document.getElementById('cheesePriceInput').value=localStorage.getItem('chittoCheesePrice')||50;let o=orders();if(document.getElementById('rangeSel')?.value=='3'){let cut=Date.now()-3*864e5;o=o.filter(x=>new Date(x.time).getTime()>=cut)}if(o.length>lastCount&&lastCount)beep();lastCount=o.length;
 let done=o.filter(x=>x.status=='Completed');document.getElementById('pendCount').textContent='('+o.filter(x=>!['Completed','Rejected','Cancelled'].includes(x.status)).length+')';stats.innerHTML=`<div class="card">Total orders: ${o.length} • Pending: ${o.filter(x=>!['Completed','Rejected','Cancelled'].includes(x.status)).length} • Completed: ${done.length} • Sales: Rs. ${done.reduce((s,x)=>s+x.total,0)}</div>`;
-ordersEl=document.getElementById('orders');ordersEl.innerHTML=o.length?o.slice().reverse().map(x=>`<div class="card"><b>${x.id}</b> — ${x.status}<br>${x.name} • ${x.phone}<br>${x.area} — ${x.address}<br>${x.items.map(i=>i.qty+' x '+i.name).join(', ')}<br><b>Rs. ${x.total}</b> Cash<br>
-<select id="st-${x.id}">${['Received','Preparing','On the way','Completed','Cancelled','Rejected'].map(s=>`<option ${s==x.status?'selected':''}>${s}</option>`).join('')}</select>
-<input id="rs-${x.id}" placeholder="Reject/Cancel reason"><input id="rd-${x.id}" placeholder="Rider name" value="${x.rider||''}">
-<button onclick="update('${x.id}')">Update order</button> <a target="_blank" href="https://wa.me/92${x.phone.replace(/^0/,'')}?text=${encodeURIComponent('Assalam-o-Alaikum '+x.name+', aapka order receive ho gaya hai. Order ID: '+x.id+'. Total: Rs. '+x.total+' (Cash on Delivery). Chitto Shawarma')}"><button>WhatsApp customer</button></a></div>`).join(''):'<p>Abhi orders nahi. Note: abhi orders usi phone/browser se aayenge jahan order place hua, real database Stage 2 mein lagega.</p>'}
+ordersEl=document.getElementById('orders');
+let cols=['Received','Preparing','On the way','Completed','Cancelled'];
+ordersEl.innerHTML=cols.map(c=>{let list=o.filter(x=>x.status==c||(c=='Cancelled'&&x.status=='Rejected'));return `<div class="boardCol"><h3>${c}<span>${list.length}</span></h3>${list.length?list.slice().reverse().map(x=>`<div class="card" style="margin-bottom:12px"><b>${x.id}</b><br>${x.name} • ${x.phone}<br><small>${x.area}</small><br>${x.items.map(i=>i.qty+' x '+i.name).join(', ')}<br><b>Rs. ${x.total}</b> Cash<br>
+${c=='Received'?`<button onclick="moveOrder('${x.id}','Preparing')">Start preparing</button>`:''}
+${c=='Preparing'?`<input id="rd-${x.id}" placeholder="Rider name" value="${x.rider||''}"><button onclick="moveOrder('${x.id}','On the way')">Send with rider</button>`:''}
+${c=='On the way'?`<button onclick="moveOrder('${x.id}','Completed')">Mark completed</button>`:''}
+${['Received','Preparing','On the way'].includes(c)?`<a target="_blank" href="https://wa.me/92${x.phone.replace(/^0/,'')}?text=${encodeURIComponent('Order '+x.id+' status: '+x.status)}"><button>WhatsApp</button></a><button class="del" onclick="cancelOrder('${x.id}')">Cancel order</button>`:''}
+</div>`).join(''):'<p>Abhi koi order nahi</p>'}</div>`}).join('')}
+function moveOrder(id,st){let o=orders(),x=o.find(y=>y.id==id);x.status=st;let r=document.getElementById('rd-'+id);if(r)x.rider=r.value;save(o);render();toast.textContent='Order update ho gaya';setTimeout(()=>toast.textContent='',3000)}
+function cancelOrder(id){let reason=prompt('Cancel reason');if(!reason)return;let o=orders(),x=o.find(y=>y.id==id);x.status='Cancelled';x.reason=reason;save(o);render()}
 function update(id){let o=orders(),x=o.find(y=>y.id==id);x.status=document.getElementById('st-'+id).value;x.reason=document.getElementById('rs-'+id).value;x.rider=document.getElementById('rd-'+id).value;if(['Rejected','Cancelled'].includes(x.status)&&!x.reason)return alert('Reason lazmi hai');save(o);render()}
 </script></body></html>
