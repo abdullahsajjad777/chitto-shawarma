@@ -13,7 +13,13 @@ jobs:
       - name: Extract index.html, remove zip and workflow, commit
         run: |
           set -e
-          unzip -o chitto-shawarma.zip index.html
+          unzip -l chitto-shawarma.zip | head -n 100
+          mkdir -p /tmp/unzipped
+          unzip -o chitto-shawarma.zip -d /tmp/unzipped
+          src=$(find /tmp/unzipped -name index.html -printf '%d\t%p\n' | sort -n | head -n 1 | cut -f2-)
+          echo "Found index.html at: $src"
+          test -n "$src"
+          cp "$src" index.html
           rm chitto-shawarma.zip .github/workflows/extract-index.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
