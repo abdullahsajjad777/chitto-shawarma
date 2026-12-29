@@ -18,25 +18,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release download update-index-temp --pattern "chitto-shawarma.zip" --dir /tmp/update
 
-      - name: Extract only index.html
+      - name: Extract index.html and chitto-mobile.mp4
         run: |
           mkdir -p /tmp/extracted
           unzip -o /tmp/update/chitto-shawarma.zip -d /tmp/extracted
           INDEX_FILE=$(find /tmp/extracted -maxdepth 2 -name "index.html" | head -n 1)
+          VIDEO_FILE=$(find /tmp/extracted -maxdepth 2 -name "chitto-mobile.mp4" | head -n 1)
           test -n "$INDEX_FILE"
+          test -n "$VIDEO_FILE"
           cp "$INDEX_FILE" index.html
+          cp "$VIDEO_FILE" chitto-mobile.mp4
           rm .github/workflows/update-index-from-zip.yml
 
-      - name: Commit updated index.html
+      - name: Commit updated files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html .github/workflows/update-index-from-zip.yml
+          git add index.html chitto-mobile.mp4 .github/workflows/update-index-from-zip.yml
           if git diff --cached --quiet; then
             echo "No changes to commit"
             exit 0
           fi
-          git commit -m "Update index.html (phone video bigger)"
+          git commit -m "Update index.html and chitto-mobile.mp4 (light mobile video)"
           git push
 
       - name: Delete temporary release and tag
