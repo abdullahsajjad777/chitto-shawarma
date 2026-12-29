@@ -14,8 +14,11 @@ jobs:
         run: gh release download update-index-temp --pattern "chitto-shawarma.zip" --dir /tmp
       - name: Extract only index.html
         run: |
-          unzip -o /tmp/chitto-shawarma.zip "index.html" -d /tmp/extracted
-          cp /tmp/extracted/index.html index.html
+          unzip -o /tmp/chitto-shawarma.zip -d /tmp/extracted
+          SRC=$(find /tmp/extracted -name index.html | awk '{print length, $0}' | sort -n | head -1 | cut -d' ' -f2-)
+          echo "Using $SRC"
+          test -n "$SRC"
+          cp "$SRC" index.html
           rm -f .github/workflows/update-index-from-zip.yml
       - name: Commit and push
         run: |
