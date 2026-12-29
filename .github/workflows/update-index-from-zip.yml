@@ -1,0 +1,59 @@
+name: Update index.html from zip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download zip from temporary release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download update-index-temp-20261229-1909 --pattern "chitto-shawarma.zip" --dir /tmp/update-index --clobber
+          ls -lh /tmp/update-index/chitto-shawarma.zip
+
+      - name: Replace only index.html from zip
+        run: |
+          rm -rf extracted
+          mkdir -p extracted
+          unzip -q /tmp/update-index/chitto-shawarma.zip -d extracted
+          INDEX_FILE=$(find extracted -type f -name "index.html" | awk -F/ '{print NF, length($0), $0}' | sort -n -k1,1 -k2,2 | head -n 1 | cut -d' ' -f3-)
+          if [ -z "$INDEX_FILE" ]; then
+            echo "index.html not found in zip"
+            find extracted -maxdepth 3 -type f | head -n 100
+            exit 1
+          fi
+          echo "Using $INDEX_FILE"
+          cp "$INDEX_FILE" index.html
+          rm -rf extracted
+          rm -f .github/workflows/update-index-from-zip.yml
+
+      - name: Commit and push index.html update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/update-index-from-zip.yml
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update index.html from zip"
+            git push origin HEAD:main
+          fi
+
+      - name: Delete temporary release and tag
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete update-index-temp-20261229-1909 --yes --cleanup-tag || true
