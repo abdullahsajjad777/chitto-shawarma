@@ -1,0 +1,35 @@
+name: Update index.html and admin.html from final zip
+
+on:
+  push:
+    paths:
+      - 'chitto-shawarma.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-final:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html and admin.html from final zip
+        run: |
+          set -e
+          unzip -l chitto-shawarma.zip
+          rm -rf /tmp/extract && mkdir -p /tmp/extract
+          unzip -o chitto-shawarma.zip -d /tmp/extract
+          for F in index.html admin.html; do
+            SRC=$(find /tmp/extract -name "$F" -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+            echo "Using $F: $SRC"
+            test -n "$SRC"
+            cp "$SRC" "$F"
+          done
+          rm -f chitto-shawarma.zip .github/workflows/update-final-from-zip.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html admin.html chitto-shawarma.zip .github/workflows/update-final-from-zip.yml
+          git status --short
+          git commit -m "Update index.html and admin.html from final zip; remove zip and temporary workflow"
+          git push
