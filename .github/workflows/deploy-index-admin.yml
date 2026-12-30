@@ -1,0 +1,33 @@
+name: Deploy index and admin from zip
+on:
+  push:
+    paths:
+      - '.github/workflows/deploy-index-admin.yml'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract index and admin from zip
+        run: |
+          set -e
+          unzip -l chitto-shawarma.zip
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -o chitto-shawarma.zip -d /tmp/site
+          INDEX=$(find /tmp/site -name index.html -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+          ADMIN=$(find /tmp/site -name admin.html -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+          echo "INDEX=$INDEX"
+          echo "ADMIN=$ADMIN"
+          test -n "$INDEX"
+          test -n "$ADMIN"
+          cp "$INDEX" index.html
+          cp "$ADMIN" admin.html
+          rm -f chitto-shawarma.zip .github/workflows/deploy-index-admin.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html admin.html chitto-shawarma.zip .github/workflows/deploy-index-admin.yml
+          git diff --cached --stat
+          git commit -m "Update index.html and admin.html from zip"
+          git push
