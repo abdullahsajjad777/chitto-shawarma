@@ -1,0 +1,44 @@
+name: Update admin menu rider from zip
+on:
+  push:
+    paths:
+      - '.github/workflows/update-admin-menu-rider.yml'
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract only admin.html menu.html rider.html from zip
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, sys
+          targets = ['admin.html', 'menu.html', 'rider.html']
+          z = zipfile.ZipFile('chitto-shawarma.zip')
+          names = [n for n in z.namelist() if not n.endswith('/') and '__MACOSX' not in n]
+          print('Zip entries:', len(names))
+          for t in targets:
+              cands = [n for n in names if pathlib.PurePosixPath(n).name == t]
+              if not cands:
+                  print('MISSING', t); sys.exit(1)
+              cands.sort(key=lambda n: (n.count('/'), len(n)))
+              chosen = cands[0]
+              print(t, '<-', chosen, 'candidates:', cands)
+              data = z.read(chosen)
+              pathlib.Path(t).write_bytes(data)
+              print(t, len(data), 'bytes')
+          admin = pathlib.Path('admin.html').read_text(errors='ignore')
+          print('admin No orders yet:', 'No orders yet' in admin)
+          print('admin display:none count:', admin.count('display:none') + admin.count('display: none'))
+          PY
+      - name: Commit only those files and delete zip and workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm chitto-shawarma.zip .github/workflows/update-admin-menu-rider.yml
+          git add admin.html menu.html rider.html
+          git status --short
+          git diff --cached --stat
+          git commit -m "Update admin.html menu.html rider.html only from zip, remove zip and temporary workflow"
+          git push
