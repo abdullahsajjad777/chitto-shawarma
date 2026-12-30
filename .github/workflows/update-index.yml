@@ -1,0 +1,32 @@
+name: Update index and videos from zip
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract index and videos and clean up
+        run: |
+          set -e
+          rm -rf /tmp/extract
+          mkdir -p /tmp/extract
+          unzip -q chitto-shawarma.zip -d /tmp/extract
+          for f in index.html chitto-mobile.mp4 chitto-desktop.mp4; do
+            if [ -f "/tmp/extract/$f" ]; then
+              cp "/tmp/extract/$f" "$f"
+            else
+              src=$(find /tmp/extract -name "$f" | awk '{print gsub(/\//,"/"), $0}' | sort -n | head -1 | cut -d' ' -f2-)
+              test -n "$src"
+              cp "$src" "$f"
+            fi
+          done
+          rm chitto-shawarma.zip .github/workflows/update-index.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html chitto-mobile.mp4 chitto-desktop.mp4 chitto-shawarma.zip .github/workflows/update-index.yml
+          git commit -m "Update index.html and videos from zip and remove zip/workflow"
+          git push
