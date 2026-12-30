@@ -1,0 +1,46 @@
+name: Update final five files from zip
+on:
+  push:
+    paths:
+      - '.github/workflows/update-final.yml'
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract only five files from zip
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, sys, re
+          targets = ['index.html', 'admin.html', 'rider.html', 'menu.html', 'new-item.html']
+          z = zipfile.ZipFile('chitto-shawarma.zip')
+          names = [n for n in z.namelist() if not n.endswith('/') and '__MACOSX' not in n]
+          print('Zip entries:', len(names))
+          for t in targets:
+              cands = [n for n in names if pathlib.PurePosixPath(n).name == t]
+              if not cands:
+                  print('MISSING', t); sys.exit(1)
+              cands.sort(key=lambda n: (n.count('/'), len(n)))
+              chosen = cands[0]
+              print(t, '<-', chosen, 'candidates:', cands)
+              data = z.read(chosen)
+              pathlib.Path(t).write_bytes(data)
+              print(t, len(data), 'bytes')
+          admin = pathlib.Path('admin.html').read_text(errors='ignore')
+          print('admin No orders yet:', 'No orders yet' in admin)
+          for m in re.finditer(r'.{0,80}login.{0,120}display\s*:\s*none.{0,40}', admin, re.I|re.S):
+              print('login display none context:', re.sub(r'\s+', ' ', m.group(0))[:220])
+          print('admin display:none count:', len(re.findall(r'display\s*:\s*none', admin)))
+          PY
+      - name: Commit only those files and delete zip and workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm chitto-shawarma.zip .github/workflows/update-final.yml
+          git add index.html admin.html rider.html menu.html new-item.html
+          git status --short
+          git diff --cached --stat
+          git commit -m "Update index admin rider menu new-item only from zip, remove zip and temporary workflow"
+          git push
