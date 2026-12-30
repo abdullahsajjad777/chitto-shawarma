@@ -99,7 +99,7 @@ function render(){let o=orders();if(document.getElementById('rangeSel')?.value==
 let done=o.filter(x=>x.status=='Completed');document.getElementById('pendCount').textContent='('+o.filter(x=>!['Completed','Rejected','Cancelled'].includes(x.status)).length+')';stats.innerHTML=`<div class="card">Total orders: ${o.length} • Pending: ${o.filter(x=>!['Completed','Rejected','Cancelled'].includes(x.status)).length} • Completed: ${done.length} • Sales: Rs. ${done.reduce((s,x)=>s+x.total,0)}</div>`;
 ordersEl=document.getElementById('orders');
 let cols=['Received','Preparing','On the way','Completed','Cancelled'];
-ordersEl.innerHTML=cols.map(c=>{let list=o.filter(x=>x.status==c||(c=='Cancelled'&&x.status=='Rejected'));return `<div class="boardCol"><h3>${c}<span>${list.length}</span></h3>${list.length?list.slice().reverse().map(x=>`<div class="card" style="margin-bottom:12px"><b>${x.id}</b><br>${x.name} • ${x.phone}<br><small>${x.area}</small><br>${x.items.map(i=>i.qty+' x '+i.name).join(', ')}<br><b>Rs. ${x.total}</b> Cash<br>
+ordersEl.innerHTML=cols.map(c=>{let list=o.filter(x=>x.status==c||(c=='Cancelled'&&x.status=='Rejected'));return `<div class="boardCol"><h3>${c}<span>${list.length}</span></h3>${list.length?list.slice().reverse().map(x=>`<div class="card" style="margin-bottom:12px"><b>${x.id}</b><br>${x.name} • ${x.phone}<br><small>${x.area}</small><br>${x.items.map(i=>i.qty+' x '+i.name+(i.opts?' ('+i.opts+')':(i.specialInstructions?' (Instructions: '+i.specialInstructions+')':''))).join(', ')}<br><b>Rs. ${x.total}</b> Cash<br>
 ${c=='Received'?`<button onclick="moveOrder('${x.id}','Preparing')">Start preparing</button>`:''}
 
 ${c=='Preparing'?`<button onclick="moveOrder('${x.id}','On the way')">On the way</button>`:''}
